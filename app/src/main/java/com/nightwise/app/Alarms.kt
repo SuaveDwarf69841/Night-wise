@@ -23,11 +23,17 @@ data class AlarmSpec(
     val vib: Boolean,
     val sound: String = "",
     val skip: Long = 0L,
-    val check: Boolean = false
+    val check: Boolean = false,
+    /** Most snoozes allowed per ring; 0 = no limit. */
+    val snzMax: Int = 0
 )
 
 /** The alarm clock: stores alarms and keeps the next one scheduled with the system. */
 object Alarms {
+    /** Snoozes used for the current ring, kept in prefs so the count survives the app being closed. */
+    fun snoozesUsed(ctx: Context, id: String?): Int = if (id == null) 0 else Store.prefs(ctx).getInt("snz_" + id, 0)
+    fun setSnoozes(ctx: Context, id: String?, n: Int) { if (id != null) Store.prefs(ctx).edit().putInt("snz_" + id, n).apply() }
+
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
     fun load(ctx: Context): List<AlarmSpec> {
@@ -57,7 +63,8 @@ object Alarms {
                         vib = o.optBoolean("vib", true),
                         sound = o.optString("sound", ""),
                         skip = o.optLong("skip", 0L),
-                        check = o.optBoolean("check", false)
+                        check = o.optBoolean("check", false),
+                        snzMax = o.optInt("snzMax", 0).coerceIn(0, 3)
                     )
                 )
             }
@@ -74,7 +81,7 @@ object Alarms {
                 JSONObject().put("id", a.id).put("h", a.h).put("m", a.m).put("days", d)
                     .put("label", a.label).put("on", a.on).put("win", a.win).put("snooze", a.snooze)
                     .put("chal", a.chal).put("gentle", a.gentle).put("vib", a.vib)
-                    .put("sound", a.sound).put("skip", a.skip).put("check", a.check)
+                    .put("sound", a.sound).put("skip", a.skip).put("check", a.check).put("snzMax", a.snzMax)
             )
         }
         return arr.toString()

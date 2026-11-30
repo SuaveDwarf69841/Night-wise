@@ -39,6 +39,22 @@ object Store {
         }
     }
 
+    /**
+     * True if a session left running is long over (e.g. the service was restarted the next afternoon).
+     * It's marked stopped shortly after its alarm (or 12 h after starting), so the app can finish it without counting the extra hours.
+     */
+    fun stopIfStale(ctx: Context): Boolean {
+        val p = prefs(ctx)
+        if (!p.getBoolean("active", false) || p.getLong("stoppedAt", 0L) > 0L) return false
+        val start = p.getLong("start", 0L)
+        val end = p.getLong("alarmEnd", 0L)
+        val cutoff = if (end > start) end + 30 * 60_000L else start + 12 * 3_600_000L
+        val now = System.currentTimeMillis()
+        if (now < cutoff + 3 * 3_600_000L) return false
+        p.edit().putLong("stoppedAt", minOf(now, cutoff)).apply()
+        return true
+    }
+
     fun state(ctx: Context): String {
         val p = prefs(ctx)
         val o = JSONObject()

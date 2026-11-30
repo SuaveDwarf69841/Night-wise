@@ -44,6 +44,8 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
     private var volume = 0.05f
     private var sunriseAnim: ValueAnimator? = null
     private var spec: AlarmSpec? = null
+    private val startedAt = System.currentTimeMillis()
+    companion object { const val MISSED_ID = 7 }
     private var sumsLeft = 0
     private var answer = 0
     private var mode = "none"
@@ -66,6 +68,8 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val a = Alarms.find(this, intent.getStringExtra("id"))
         spec = a
+        // Morning quick log uses this as the wake time; not on a rebuild of the screen (e.g. rotation).
+        if (savedInstanceState == null) Store.prefs(this).edit().putLong("lastRang", System.currentTimeMillis()).apply()
         val gentle = a?.gentle ?: true
         if (!gentle) volume = 1f
         mode = a?.chal ?: "none"
@@ -110,12 +114,21 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
         input.gravity = Gravity.CENTER
         input.setTextColor(cream)
         input.hint = "Answer"
+        // Spoken by TalkBack when it changes (wrong answers, shake progress); hint text alone isn't announced.
+        val feedback = TextView(this)
+        feedback.textSize = 16f
+        feedback.setTextColor(Color.parseColor("#FFE2725B"))
+        feedback.gravity = Gravity.CENTER
+        feedback.accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
 
         val up = Button(this)
         up.textSize = 20f
         val snooze = Button(this)
         val snoozeMin = a?.snooze ?: 9
-        snooze.text = "Snooze $snoozeMin min"
+        val used = Alarms.snoozesUsed(this, a?.id)
+        val limit = a?.snzMax ?: 0
+        val snoozeLeft = limit == 0 || used < limit
+        snooze.text = if (limit > 0) "Snooze $snoozeMin min (${limit - used} left)" else "Snooze $snoozeMin min"
 
         fun newSum() {
             val x = Random.nextInt(12, 60)
@@ -123,6 +136,7 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
             answer = x + y
             question.text = "$x + $y = ?"
             input.setText("")
+            input.contentDescription = "Answer to $x plus $y"
             up.text = if (sumsLeft > 1) "Check ($sumsLeft to go)" else "Check and turn off"
         }
 
@@ -142,6 +156,7 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
                 up.isEnabled = false
                 onShake = {
                     question.text = "Shake the phone: $shakes / 30"
+                    if (shakes % 10 == 0 && shakes > 0) feedback.text = if (shakes >= 30) "Done, tap Turn off" else "$shakes of 30 shakes"
                     if (shakes >= 30) { up.isEnabled = true; up.text = "Turn off" }
                 }
                 sm = getSystemService(SensorManager::class.java)
@@ -152,20 +167,22 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
         up.setOnClickListener {
             if (mode == "phrase") {
                 if (input.text.toString().trim().trimEnd('.').equals(phrase, ignoreCase = true)) wakeUp()
-                else { input.setText(""); input.hint = "Not quite, type it exactly" }
+                else { input.setText(""); input.hint = "Not quite, type it exactly"; feedback.text = "Not quite. Type the phrase exactly." }
             } else if (mode == "shake") {
                 if (shakes >= 30) wakeUp()
             } else if (sumsLeft > 0) {
                 if (input.text.toString().trim().toIntOrNull() == answer) {
                     sumsLeft--
-                    if (sumsLeft == 0) wakeUp() else newSum()
+                    if (sumsLeft == 0) wakeUp() else { newSum(); feedback.text = "Correct. Next sum: ${question.text}" }
                 } else {
                     input.setText("")
                     input.hint = "Not quite, try again"
+                    feedback.text = "Not quite, try again. ${question.text}"
                 }
             } else wakeUp()
         }
         snooze.setOnClickListener {
+            Alarms.setSnoozes(this, spec?.id, Alarms.snoozesUsed(this, spec?.id) + 1)
             Alarm.snooze(this, snoozeMin, spec?.id)
             stopAll()
             finish()
@@ -180,8 +197,18 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
         if (sumsLeft > 0 || mode == "phrase") {
             root.addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
+        if (sumsLeft > 0 || mode == "shake" || mode == "phrase") root.addView(feedback)
         root.addView(up, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (64 * dp).toInt()))
-        if (snoozeMin > 0) {
+        if (snoozeMin > 0 && !snoozeLeft) {
+            val none = TextView(this)
+            none.text = "No snoozes left for this alarm"
+            none.textSize = 15f
+            none.setTextColor(Color.parseColor("#B3F2EAD0"))
+            none.gravity = Gravity.CENTER
+            none.setPadding(0, (12 * dp).toInt(), 0, 0)
+            root.addView(none)
+        }
+        if (snoozeMin > 0 && snoozeLeft) {
             val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (56 * dp).toInt())
             lp.topMargin = (12 * dp).toInt()
             root.addView(snooze, lp)
@@ -212,6 +239,7 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
         handler.postDelayed({
             stopSoundOnly()
             sub.text = "Alarm silenced after 15 minutes."
+            notifyMissed()
         }, 15 * 60_000L)
     }
 
@@ -286,11 +314,31 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
 
     private fun wakeUp() {
         stopAll()
+        QuickLogReceiver.schedule(this)
+        Alarms.setSnoozes(this, spec?.id, 0)
         if (spec?.check == true) CheckReceiver.start(this, spec?.id)
         Store.markStopped(this)
         stopService(Intent(this, TrackingService::class.java))
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
+    }
+
+    /** Leaves a normal notification so a missed alarm is noticed later; replaces the ringing one. */
+    private fun notifyMissed() {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.cancel(Alarm.NOTIF_ID)
+        val label = spec?.label?.takeIf { it.isNotBlank() } ?: "Alarm"
+        val open = android.app.PendingIntent.getActivity(
+            this, 55, Intent(this, MainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = androidx.core.app.NotificationCompat.Builder(this, App.CH_BED)
+            .setSmallIcon(R.drawable.ic_moon)
+            .setContentTitle("Missed alarm: $label")
+            .setContentText("It rang at " + DateFormat.getTimeFormat(this).format(Date(startedAt)) + " and stopped after 15 minutes.")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        try { nm.notify(MISSED_ID, n) } catch (_: SecurityException) { }
     }
 
     private fun stopSoundOnly() {

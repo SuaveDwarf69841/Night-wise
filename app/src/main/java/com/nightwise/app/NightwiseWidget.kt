@@ -30,8 +30,11 @@ class NightwiseWidget : AppWidgetProvider() {
                     (if (next.first.label.isNotBlank()) " · " + next.first.label else "")
             } else "No alarm set"
             v.setTextViewText(R.id.w_alarm, alarmText)
+            // With no alarm set, a tap goes straight to the Alarms tab.
+            val tap = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (next == null) tap.putExtra("tab", "alarms")
             val open = PendingIntent.getActivity(
-                ctx, 30, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+                ctx, 30, tap, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
             v.setOnClickPendingIntent(R.id.widget_root, open)
             mgr.updateAppWidget(ids, v)

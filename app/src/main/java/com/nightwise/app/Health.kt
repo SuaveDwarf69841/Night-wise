@@ -55,6 +55,8 @@ object Health {
                 o.put("start", r.startTime.toEpochMilli())
                 o.put("end", r.endTime.toEpochMilli())
                 o.put("origin", r.metadata.dataOrigin.packageName)
+                // UTC offset (minutes) where the night was slept, so travel nights keep their own clock times.
+                r.endZoneOffset?.let { o.put("tzo", it.totalSeconds / 60) }
                 val st = JSONArray()
                 for (s in r.stages) {
                     st.put(JSONArray().put(s.startTime.toEpochMilli()).put(s.endTime.toEpochMilli()).put(s.stage))

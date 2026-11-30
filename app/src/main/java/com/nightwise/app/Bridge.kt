@@ -43,6 +43,21 @@ class Bridge(private val act: MainActivity) {
         Bedtime.schedule(ctx)
     }
 
+    /** Per-weekday extras, e.g. {"0":{"x":30,"why":"..."}} keyed by the evening's weekday (0 = Sunday). */
+    @JavascriptInterface
+    fun setReminderExtras(json: String) {
+        Store.prefs(ctx).edit().putString("remExtra", json.take(4000)).apply()
+        Bedtime.schedule(ctx)
+    }
+
+    /** Date (yyyy-MM-dd) of the latest logged night, so the morning reminder knows whether to ask. */
+    @JavascriptInterface
+    fun setLoggedDate(d: String) { Store.prefs(ctx).edit().putString("loggedDate", d.take(10)).apply() }
+
+    /** When an alarm last rang (ms), for the morning quick log. */
+    @JavascriptInterface
+    fun lastRang(): Long = Store.prefs(ctx).getLong("lastRang", 0L)
+
     @JavascriptInterface
     fun setLightReminder(on: Boolean, hour: Int, minute: Int) {
         Store.prefs(ctx).edit()
@@ -86,6 +101,8 @@ class Bridge(private val act: MainActivity) {
             .put("notif", androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled())
             .put("fullscreen", if (Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true)
             .put("battery", pm.isIgnoringBatteryOptimizations(ctx.packageName))
+            // "Total silence" Do Not Disturb mutes alarms as well; Priority and Alarms-only let them through.
+            .put("dnd", nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_NONE)
             .toString()
     }
 
@@ -98,6 +115,7 @@ class Bridge(private val act: MainActivity) {
                 "notif" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
                 "fullscreen" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
                 "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                "dnd" -> Intent("android.settings.ZEN_MODE_SETTINGS")
                 else -> null
             }
             if (i != null) {

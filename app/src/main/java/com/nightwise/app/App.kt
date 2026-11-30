@@ -24,6 +24,7 @@ class App : Application() {
             val alarm = NotificationChannel(CH_ALARM, "Wake-up alarm", NotificationManager.IMPORTANCE_HIGH)
             alarm.setSound(null, null) // AlarmActivity plays its own gently rising sound
             alarm.enableVibration(false)
+            alarm.setBypassDnd(true) // honoured only if the user grants Do Not Disturb access; alarms use the alarm category either way
             nm.createNotificationChannel(alarm)
             nm.createNotificationChannel(
                 NotificationChannel(CH_BED, "Bedtime reminders", NotificationManager.IMPORTANCE_DEFAULT)

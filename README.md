@@ -46,14 +46,41 @@ A sleep and circadian-rhythm app that learns your body clock as you add nights.
 - **Not included:** snoring or sleep-talk detection. That would mean recording with the microphone all night, and Nightwise deliberately has no microphone access and no internet access.
 - **First-launch walkthrough:** 3 short screens covering what Nightwise learns, setting alarms up to ring reliably, and bringing in your history.
 - **Sleep efficiency:** the share of your time in bed spent asleep. If it stays under 85%, you get simple CBT-I-style habit tips and a suggestion to talk to a doctor if it's been going on for a long time.
+- **Safe, live syncing in the web version:** changes on one device appear on your other open devices within seconds, and each save merges with what the other device saved. The newest edit of a night wins, and deleted nights stay deleted. A stress test (random saves, reloads, new devices, slow or failing connections) and a two-devices-at-once test both pass without losing a night.
 - **Automatic backups:** a copy of everything every day, keeping the last 14, which you can restore from the Journal tab. They're kept in the app's private storage, which Android's own phone backup includes if you have it on.
 - **Accessibility:** follows your phone's font size, adds screen-reader labels on the rating buttons and spoken announcements for messages, turns off animations if you've asked your phone to reduce motion, and uses higher-contrast secondary text.
+- **Shift-work mode:** mark day, evening, night and off shifts on a 14-day calendar, with a repeat-pattern button. Each day gets its own plan: a nap before a night shift, bright light in the first half of the shift and dim light later, sunglasses home only if someone else is driving, a dark day-sleep window, a recovery day after a run of nights, and a ramp-up before the first night. Day sleep isn't counted against your body-clock estimate, and "irregular timing" warnings are paused.
 - **Weekly report:** this week compared with last week.
 - **Home-screen widget:** tonight's bedtime, wake time and sleep debt.
 - **Sunrise alarm screen:** the screen glows from night blue to dawn while the alarm sound rises.
 - **Sleep Cycle import:**
   - Export from Sleep Cycle: Profile → More → Database → Export Database to CSV.
   - Then either share the file to Nightwise, or use Journal → Import from Sleep Cycle.
+  - CSV is best. A copy re-saved from Excel or Google Sheets (.xlsx), a zipped copy, or a JSON export also works, and so do files in other languages or encodings.
+
+- **Learning from your data (added in later rounds):**
+  - **Sleep regularity score:** how alike each day's sleep is to the day before, compared with typical adults.
+  - **Seasons:** after a year of nights, how winter and summer change your sleep.
+  - **Weekday patterns:** if one night of the week is reliably harder, Tonight tells you on that day, and the bedtime reminder comes 30 minutes earlier with the reason.
+  - **Experiments:** try one change for 7–14 days, and Nightwise compares before and after with an honest confidence label. It suggests what to try next from your own data.
+  - **Monthly recap:** what changed last month and what Nightwise has learned.
+  - **Illness and stress:** nights tagged Unwell or Stressed, and the 2 nights after being unwell, don't skew your learned sleep need or other tag effects.
+  - **Data completeness:** the last 14 days at a glance, with the single step that would most improve accuracy.
+- **Travel:**
+  - Nightwise notices a new time zone and offers a jet-lag plan that starts from the day you land.
+  - Each night keeps the time zone it was slept in, so travelling doesn't re-time your history.
+  - Trip nights are left out of body-clock estimates, and nights logged abroad are edited in their own zone's clock.
+- **Mornings:**
+  - **Quick log:** one tap to log last night from the alarm that rang and your usual times.
+  - **"Log last night?" notification:** sent 20 minutes after you turn off an alarm, if the night isn't logged.
+- **Alarm extras:**
+  - **Snooze limit:** none, once, twice or 3 times. It survives the app being closed.
+  - **Time-zone changes:** alarms re-arm after a time-zone or clock change, an app update or a reboot.
+  - **"Total silence" check:** a reliability check for Do Not Disturb's "Total silence" mode.
+  - **Missed alarm:** a notification if the alarm rang for 15 minutes unanswered.
+  - **TalkBack:** wrong answers and shake progress on the alarm screen are read aloud.
+  - **Widget:** opens Alarms when no alarm is set.
+- **Tonight layout:** urgent cards (quick log, travel) come first, then the plan, then at most 3 prompt cards in all; the rest fold under "More for today".
 
 ## How accurate is it?
 
@@ -61,10 +88,10 @@ The model was tested on simulated people whose real sleep need, body clock and e
 
 | Data logged | Sleep need | Body clock (natural mid-sleep) | Energy-curve timing |
 |---|---|---|---|
-| 1 week | ±30 min | ±19 min | ±33 min |
-| 2 weeks | ±22 min | ±14 min | ±26 min |
-| 1 month | ±18 min | ±11 min | ±23 min |
-| 2 months | ±18 min | ±11 min | ±25 min |
+| 1 week | ±32 min | ±18 min | ±32 min |
+| 2 weeks | ±21 min | ±11 min | ±28 min |
+| 1 month | ±19 min | ±10 min | ±21 min |
+| 2 months | ±16 min | ±9 min | ±23 min |
 
 For comparison, using population averages with no learning misses by about ±33 min (sleep need), ±60 min (body clock) and ±33 min (energy timing).
 
@@ -72,7 +99,9 @@ What testing changed:
 - **Body clock:** the estimate now blends the standard Munich calculation with your sleep-onset time on free days. On free days you fall asleep on your body's own schedule even if you then sleep in, so onset gives a second, independent reading. This cut the body-clock error by 27%.
 - **Energy curve:** the timing fit is now more cautious, because single energy ratings are noisy. This cut its error by about 18%.
 
-Known weak spot: owls with early alarms are still placed about 25 minutes earlier than they really are. Their few free days are partly recovery sleep, and that blurs the signal. A few alarm-free weekends help.
+Owls with early alarms used to be placed about 25 minutes too early, because their few free days are partly recovery sleep. Nightwise now trusts sleep-onset timing more the more catch-up sleep you get, which cut that bias to about 4 minutes.
+
+The app's confidence labels come from these measurements. "Confident" means a typical error of 15 minutes or less, "likely" means 25 or less, and each label shows the ± figure. The Rhythm tab has a "How accurate is this?" section that explains them for your own data.
 
 The test harness is `tools/validate-model.js` (it runs with Playwright). These are simulations, not a clinical validation.
 
@@ -118,3 +147,41 @@ The app has **no internet permission**. Your sleep data stays on the phone. You 
   - `Bridge`: the functions the interface calls
 
 It's a self-tracking tool, not a medical device.
+
+
+## Notification IDs and request codes
+
+Kept in one place so new features don't collide. A PendingIntent is identified by its request code and its intent, not counting extras, so two MainActivity intents that carry different extras must use different codes.
+
+| Notification ID | Used for | File |
+|---|---|---|
+| 1 | Sleep tracking (foreground service) | TrackingService.kt |
+| 2 | Ringing alarm (full-screen) | Alarm.kt |
+| 3 | Bedtime reminder | Receivers.kt (BedtimeReceiver) |
+| 4 | Morning-light nudge | Receivers.kt (LightReceiver) |
+| 5 | Upcoming alarm | Receivers.kt (UpcomingReceiver) |
+| 6 | Wake-up check | Receivers.kt (CheckReceiver) |
+| 7 | Missed alarm | AlarmActivity.kt |
+| 8 | "Log last night?" | Receivers.kt (QuickLogReceiver) |
+
+| Request code | Type | Used for |
+|---|---|---|
+| 0 | Activity | Tracking notification → app |
+| 10 | Broadcast | Snooze ring (AlarmReceiver) |
+| 11 | Activity | Snooze alarm-clock info → app |
+| 12 | Activity | Full-screen alarm (AlarmActivity) |
+| 20 | Activity | Bedtime reminder → app |
+| 21 | Broadcast | Bedtime reminder schedule |
+| 30 | Activity | Widget tap (may carry tab=alarms) |
+| 40 | Activity | Light nudge → app |
+| 41 | Broadcast | Light nudge schedule |
+| 50 | Broadcast | Next alarm (AlarmReceiver) |
+| 51 | Activity | Next alarm-clock info → app |
+| 52 | Broadcast | Upcoming-alarm notice schedule |
+| 53 | Broadcast | Upcoming notice "Dismiss now" |
+| 54 | Activity | Upcoming notice → app |
+| 55 | Activity | Missed alarm → app |
+| 56 | Broadcast | Quick-log reminder schedule |
+| 57 | Activity | Quick-log reminder → app (tab=tonight, quick) |
+| 60 | Broadcast | Wake-up check "ask" |
+| 61 | Broadcast | Wake-up check "I'm up" |

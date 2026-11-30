@@ -55,7 +55,7 @@ class TrackingService : Service(), SensorEventListener {
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH else 0
         ServiceCompat.startForeground(this, 1, n, type)
 
-        if (!Store.isActive(this)) {
+        if (!Store.isActive(this) || Store.stopIfStale(this)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -112,6 +112,7 @@ class TrackingService : Service(), SensorEventListener {
         if (r > median * 3.0 + 0.5) {
             p.edit().putBoolean("fired", true).putLong("smartAt", now).apply()
             Alarms.handled(this, next.first.id, end)
+            Alarms.setSnoozes(this, next.first.id, 0)
             Alarm.fire(this, next.first.id)
         }
     }

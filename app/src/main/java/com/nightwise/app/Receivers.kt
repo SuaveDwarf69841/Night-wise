@@ -22,6 +22,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 return
             }
             Alarms.handled(context, id, t)
+            Alarms.setSnoozes(context, id, 0) // a fresh ring starts a fresh snooze count
         }
         Alarm.fire(context, id)
     }
@@ -35,14 +36,20 @@ class BedtimeReceiver : BroadcastReceiver() {
             bed.set(Calendar.HOUR_OF_DAY, p.getInt("remH", 22))
             bed.set(Calendar.MINUTE, p.getInt("remM", 30))
             val time = DateFormat.getTimeFormat(context).format(bed.time)
-            val lead = p.getInt("remLead", 30)
+            // The bedtime this reminder is for: the next occurrence of remH:remM after now.
+            bed.set(Calendar.SECOND, 0)
+            if (bed.timeInMillis < System.currentTimeMillis()) bed.add(Calendar.DAY_OF_YEAR, 1)
+            val ex = Bedtime.extra(context, Bedtime.eveningDow(bed.timeInMillis))
+            val lead = p.getInt("remLead", 30) + ex.first
             val open = PendingIntent.getActivity(
                 context, 20, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
             )
             val n = NotificationCompat.Builder(context, App.CH_BED)
                 .setSmallIcon(R.drawable.ic_moon)
                 .setContentTitle("Wind down: bedtime at $time")
-                .setContentText("Dim the lights and put screens away. Bed in $lead min.")
+                .setContentText(ex.second ?: "Dim the lights and put screens away. Bed in $lead min.")
+                .setStyle(NotificationCompat.BigTextStyle().bigText(
+                    (ex.second?.let { it + " " } ?: "") + "Dim the lights and put screens away. Bed in $lead min."))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()
@@ -75,12 +82,27 @@ class LightReceiver : BroadcastReceiver() {
     }
 }
 
+/**
+ * Re-arms everything after a reboot, an app update, a clock or time-zone change (alarms are stored as
+ * wall-clock times, so 7:00 must be recalculated in the new zone), or when exact-alarm access is granted.
+ */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action !in TRIGGERS) return
+        if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) java.util.TimeZone.setDefault(null)
         Bedtime.schedule(context)
         LightNudge.schedule(context)
         Alarms.reschedule(context)
+    }
+
+    companion object {
+        val TRIGGERS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_TIME_CHANGED,
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+        )
     }
 }
 
@@ -155,5 +177,39 @@ class CheckReceiver : BroadcastReceiver() {
                 .build()
             try { nm.notify(NOTIF_ID, n) } catch (_: SecurityException) { }
         }
+    }
+}
+
+
+/** 20 minutes after an alarm is turned off: if last night isn't logged yet, offer the one-tap quick log. */
+class QuickLogReceiver : BroadcastReceiver() {
+    companion object {
+        const val NOTIF_ID = 8
+        fun schedule(ctx: Context) {
+            val am = ctx.getSystemService(android.app.AlarmManager::class.java)
+            val pi = PendingIntent.getBroadcast(ctx, 56, Intent(ctx, QuickLogReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 20 * 60_000L, pi)
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(Date())
+        if (Store.prefs(context).getString("loggedDate", "") == today) return
+        if (Store.isActive(context)) return // a tracked night is still being finished in the app
+        val open = PendingIntent.getActivity(
+            context, 57,
+            Intent(context, MainActivity::class.java).putExtra("tab", "tonight").putExtra("quick", true)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = NotificationCompat.Builder(context, App.CH_BED)
+            .setSmallIcon(R.drawable.ic_moon)
+            .setContentTitle("Log last night?")
+            .setContentText("One tap: Nightwise has a guess ready from your alarm and usual bedtime.")
+            .setContentIntent(open)
+            .addAction(0, "Log it", open)
+            .setAutoCancel(true)
+            .build()
+        try { context.getSystemService(NotificationManager::class.java).notify(NOTIF_ID, n) } catch (_: SecurityException) { }
     }
 }

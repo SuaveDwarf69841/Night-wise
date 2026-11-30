@@ -34,6 +34,9 @@ class MainActivity : ComponentActivity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pageReady = false
     private var pendingImport: String? = null
+    /** Tab to open once the page is ready (e.g. the widget opens Alarms when none is set). */
+    private var pendingTab: String? = null
+    private var pendingName: String = ""
 
     private var afterHealthPerms: ((Set<String>) -> Unit)? = null
     private val healthPerms = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
@@ -97,6 +100,7 @@ class MainActivity : ComponentActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 pageReady = true
                 deliverImport()
+                deliverTab()
             }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -135,6 +139,7 @@ class MainActivity : ComponentActivity() {
         }
 
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        handleTab(intent)
         handleShare(intent)
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -155,6 +160,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleTab(intent)
         handleShare(intent)
     }
 
@@ -168,24 +174,65 @@ class MainActivity : ComponentActivity() {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(Intent.EXTRA_STREAM)
         }
-        val text = try {
+        // Raw bytes go to the page, which reads CSV, Excel (.xlsx), zip and JSON exports.
+        val bytes: ByteArray? = try {
             if (uri != null) {
-                contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                contentResolver.openInputStream(uri)?.use { it.readBytes() }
             } else {
-                intent.getStringExtra(Intent.EXTRA_TEXT)
+                intent.getStringExtra(Intent.EXTRA_TEXT)?.toByteArray(Charsets.UTF_8)
             }
         } catch (_: Exception) { null }
         intent.action = Intent.ACTION_MAIN
-        if (text.isNullOrBlank() || text.length > 8_000_000) return
-        pendingImport = text
+        if (bytes == null || bytes.isEmpty() || bytes.size > 40_000_000) return
+        pendingName = if (uri != null) fileName(uri) else "shared.txt"
+        pendingImport = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
         deliverImport()
+    }
+
+    private fun fileName(uri: Uri): String = try {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) ?: "" else ""
+        } ?: ""
+    } catch (_: Exception) { "" }
+
+    /** Sleep Cycle exports may be UTF-8 or UTF-16; detect which. */
+    private fun decode(b: ByteArray): String {
+        if (b.size >= 2 && b[0] == 0xFF.toByte() && b[1] == 0xFE.toByte()) return String(b, Charsets.UTF_16LE).removePrefix("\uFEFF")
+        if (b.size >= 2 && b[0] == 0xFE.toByte() && b[1] == 0xFF.toByte()) return String(b, Charsets.UTF_16BE).removePrefix("\uFEFF")
+        var zEven = 0
+        var zOdd = 0
+        for (i in 0 until minOf(b.size, 400)) if (b[i].toInt() == 0) { if (i % 2 == 0) zEven++ else zOdd++ }
+        return when {
+            zOdd > 50 -> String(b, Charsets.UTF_16LE)
+            zEven > 50 -> String(b, Charsets.UTF_16BE)
+            else -> String(b, Charsets.UTF_8)
+        }
+    }
+
+    private fun handleTab(i: Intent?) {
+        val t = i?.getStringExtra("tab") ?: return
+        if (t !in setOf("tonight", "log", "rhythm", "alarms", "journal")) return
+        val quick = i.getBooleanExtra("quick", false)
+        i.removeExtra("tab")
+        i.removeExtra("quick")
+        pendingTab = if (quick) "quick" else t
+        deliverTab()
+    }
+
+    private fun deliverTab() {
+        val t = pendingTab ?: return
+        if (!pageReady) return
+        pendingTab = null
+        web.evaluateJavascript(
+            if (t == "quick") "window.nwQuick&&window.nwQuick()" else "window.nwShow&&window.nwShow(" + JSONObject.quote(t) + ")", null
+        )
     }
 
     private fun deliverImport() {
         val t = pendingImport ?: return
         if (!pageReady) return
         pendingImport = null
-        web.evaluateJavascript("window.nwImportText&&window.nwImportText(" + JSONObject.quote(t) + ")", null)
+        web.evaluateJavascript("window.nwImportB64&&window.nwImportB64(" + JSONObject.quote(t) + "," + JSONObject.quote(pendingName) + ")", null)
     }
 
     private fun sendJs(fn: String, json: String) {

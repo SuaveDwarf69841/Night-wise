@@ -70,19 +70,39 @@ object Alarm {
 object Bedtime {
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
+    /** Weekday (0 = Sunday) of the evening a bedtime belongs to; a 00:30 bedtime belongs to the evening before. */
+    fun eveningDow(t: Long): Int {
+        val c = Calendar.getInstance()
+        c.timeInMillis = t - 12 * 3_600_000L
+        return c.get(Calendar.DAY_OF_WEEK) - 1
+    }
+
+    /** Extra minutes of lead and the reason, for that evening (0 and null if none). */
+    fun extra(ctx: Context, dow: Int): Pair<Int, String?> = try {
+        val o = org.json.JSONObject(Store.prefs(ctx).getString("remExtra", "{}") ?: "{}").optJSONObject(dow.toString())
+        if (o == null) Pair(0, null) else Pair(o.optInt("x", 0).coerceIn(0, 60), o.optString("why", "").takeIf { it.isNotBlank() })
+    } catch (_: Exception) { Pair(0, null) }
+
     fun schedule(ctx: Context) {
         val p = Store.prefs(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java)
         val pi = PendingIntent.getBroadcast(ctx, 21, Intent(ctx, BedtimeReceiver::class.java), FLAGS)
         am.cancel(pi)
         if (!p.getBoolean("remOn", false)) return
-        val c = Calendar.getInstance()
-        c.set(Calendar.HOUR_OF_DAY, p.getInt("remH", 22))
-        c.set(Calendar.MINUTE, p.getInt("remM", 30))
-        c.set(Calendar.SECOND, 0)
-        c.set(Calendar.MILLISECOND, 0)
-        c.add(Calendar.MINUTE, -p.getInt("remLead", 30))
-        while (c.timeInMillis <= System.currentTimeMillis() + 60_000L) c.add(Calendar.DAY_OF_YEAR, 1)
+        // Try today and the following days; each evening may start earlier if its weekday is flagged.
+        var c: Calendar? = null
+        for (d in 0..8) {
+            val bed = Calendar.getInstance()
+            bed.add(Calendar.DAY_OF_YEAR, d)
+            bed.set(Calendar.HOUR_OF_DAY, p.getInt("remH", 22))
+            bed.set(Calendar.MINUTE, p.getInt("remM", 30))
+            bed.set(Calendar.SECOND, 0)
+            bed.set(Calendar.MILLISECOND, 0)
+            val r = bed.clone() as Calendar
+            r.add(Calendar.MINUTE, -(p.getInt("remLead", 30) + extra(ctx, eveningDow(bed.timeInMillis)).first))
+            if (r.timeInMillis > System.currentTimeMillis() + 60_000L) { c = r; break }
+        }
+        if (c == null) return
         if (Alarm.canExact(ctx)) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.timeInMillis, pi)
         } else {
