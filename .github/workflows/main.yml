@@ -1,26 +1,50 @@
-name: Build APK
 
+Build
+ · YML
+name: Build APK
+ 
 on:
   push:
-    branches: [ main ]
   workflow_dispatch:
-
+ 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+ 
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+ 
       - uses: android-actions/setup-android@v3
+ 
+      # Installs Gradle directly, so the build works even if the gradle wrapper files didn't upload.
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build debug APK
+        with:
+          gradle-version: '8.14.3'
+ 
+      - name: Find the project folder
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          f=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          if [ -z "$f" ]; then
+            echo "::error::settings.gradle.kts was not found. The project files may not have uploaded. Files in the repository:"
+            find . -maxdepth 3 -not -path './.git*' | head -n 100
+            exit 1
+          fi
+          dir=$(dirname "$f")
+          echo "Project folder: $dir"
+          ls -la "$dir"
+          echo "PROJECT_DIR=$dir" >> "$GITHUB_ENV"
+ 
+      - name: Build debug APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle assembleDebug --stacktrace
+ 
       - uses: actions/upload-artifact@v4
         with:
           name: nightwise-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app/build/outputs/apk/debug/app-debug.apk'
+          if-no-files-found: error
+ 
