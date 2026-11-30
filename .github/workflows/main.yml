@@ -15,7 +15,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # The GitHub runner already has the Android SDK installed; Gradle downloads any missing parts itself.
+      - name: Accept Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       # Installs Gradle directly, so the build works even if the gradle wrapper files didn't upload.
       - uses: gradle/actions/setup-gradle@v4
