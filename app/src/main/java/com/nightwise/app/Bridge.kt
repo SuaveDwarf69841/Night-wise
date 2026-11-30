@@ -1,0 +1,169 @@
+package com.nightwise.app
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.webkit.JavascriptInterface
+import androidx.core.content.ContextCompat
+
+/** Methods the web UI calls as window.Android.* */
+class Bridge(private val act: MainActivity) {
+    private val ctx: Context = act.applicationContext
+
+    @JavascriptInterface
+    fun isNative(): Boolean = true
+
+    @JavascriptInterface
+    fun trackingState(): String = Store.state(ctx)
+
+    @JavascriptInterface
+    fun startTracking(alarmEnd: Double, windowMin: Int) {
+        val end = alarmEnd.toLong()
+        Store.startSession(ctx, end, windowMin)
+        ContextCompat.startForegroundService(ctx, Intent(ctx, TrackingService::class.java))
+    }
+
+    @JavascriptInterface
+    fun stopTracking(): String {
+        Store.markStopped(ctx)
+        ctx.stopService(Intent(ctx, TrackingService::class.java))
+        return Store.endSession(ctx)
+    }
+
+    @JavascriptInterface
+    fun setBedtimeReminder(on: Boolean, hour: Int, minute: Int, leadMin: Int) {
+        Store.prefs(ctx).edit()
+            .putBoolean("remOn", on)
+            .putInt("remH", hour)
+            .putInt("remM", minute)
+            .putInt("remLead", leadMin)
+            .apply()
+        Bedtime.schedule(ctx)
+    }
+
+    @JavascriptInterface
+    fun setLightReminder(on: Boolean, hour: Int, minute: Int) {
+        Store.prefs(ctx).edit()
+            .putBoolean("lightOn", on)
+            .putInt("lightH", hour)
+            .putInt("lightM", minute)
+            .apply()
+        LightNudge.schedule(ctx)
+    }
+
+    @JavascriptInterface
+    fun canExactAlarms(): Boolean = Alarm.canExact(ctx)
+
+    @JavascriptInterface
+    fun openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT < 31) return
+        act.runOnUiThread {
+            try {
+                act.startActivity(
+                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
+                )
+            } catch (_: Exception) { }
+        }
+    }
+
+    @JavascriptInterface
+    fun setAlarms(json: String) = Alarms.saveJson(ctx, json)
+
+    @JavascriptInterface
+    fun getAlarms(): String = Alarms.toJson(Alarms.load(ctx))
+
+    @JavascriptInterface
+    fun pickSound(current: String) = act.pickSound(current)
+
+    @JavascriptInterface
+    fun reliability(): String {
+        val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
+        val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+        return org.json.JSONObject()
+            .put("exact", Alarm.canExact(ctx))
+            .put("notif", androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled())
+            .put("fullscreen", if (Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true)
+            .put("battery", pm.isIgnoringBatteryOptimizations(ctx.packageName))
+            .toString()
+    }
+
+    @JavascriptInterface
+    fun openSetting(kind: String) {
+        act.runOnUiThread {
+            val pkg = Uri.parse("package:" + ctx.packageName)
+            val i = when (kind) {
+                "exact" -> if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg) else null
+                "notif" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                "fullscreen" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
+                "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                else -> null
+            }
+            if (i != null) {
+                try { act.startActivity(i) } catch (_: Exception) {
+                    try { act.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) } catch (_: Exception) { }
+                }
+            }
+        }
+    }
+
+    /** Daily automatic backup into the app's private storage; keeps the newest 14. */
+    @JavascriptInterface
+    fun saveBackup(json: String) {
+        try {
+            val dir = java.io.File(ctx.filesDir, "backups")
+            dir.mkdirs()
+            val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            java.io.File(dir, "nightwise-$day.json").writeText(json)
+            dir.listFiles()?.filter { it.name.startsWith("nightwise-") }?.sortedByDescending { it.name }
+                ?.drop(14)?.forEach { it.delete() }
+        } catch (_: Exception) { }
+    }
+
+    @JavascriptInterface
+    fun listBackups(): String {
+        val arr = org.json.JSONArray()
+        val dir = java.io.File(ctx.filesDir, "backups")
+        dir.listFiles()?.filter { it.name.startsWith("nightwise-") && it.name.endsWith(".json") }
+            ?.sortedByDescending { it.name }
+            ?.forEach { arr.put(org.json.JSONObject().put("name", it.name).put("size", it.length())) }
+        return arr.toString()
+    }
+
+    @JavascriptInterface
+    fun readBackup(name: String): String {
+        if (!Regex("^nightwise-\\d{4}-\\d{2}-\\d{2}\\.json$").matches(name)) return ""
+        val f = java.io.File(java.io.File(ctx.filesDir, "backups"), name)
+        return try { if (f.exists()) f.readText() else "" } catch (_: Exception) { "" }
+    }
+
+    @JavascriptInterface
+    fun hcAvailable(): Boolean = Health.available(ctx)
+
+    @JavascriptInterface
+    fun hcImport() = act.healthImport()
+
+    @JavascriptInterface
+    fun hcRequest() = act.healthRequest()
+
+    @JavascriptInterface
+    fun hcWrite(start: Double, end: Double, id: String) = act.healthWrite(start.toLong(), end.toLong(), id)
+
+    @JavascriptInterface
+    fun setWidget(title: String, sub: String) {
+        Store.prefs(ctx).edit().putString("wTitle", title).putString("wSub", sub).apply()
+        NightwiseWidget.update(ctx)
+    }
+
+    @JavascriptInterface
+    fun share(text: String) {
+        act.runOnUiThread {
+            val send = Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, "Nightwise backup")
+                .putExtra(Intent.EXTRA_TEXT, text)
+            act.startActivity(Intent.createChooser(send, "Save or send your backup"))
+        }
+    }
+}
