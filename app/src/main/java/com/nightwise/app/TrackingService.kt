@@ -79,7 +79,11 @@ class TrackingService : Service(), SensorEventListener {
                     micOk = true
                 } catch (e: Exception) { }
             }
-            if (!micOk) ServiceCompat.startForeground(this, 1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)
+            if (!micOk) {
+                // If Android refuses (a restart from the background, say), stop cleanly instead of crashing.
+                try { ServiceCompat.startForeground(this, 1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH) }
+                catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
+            }
         } else if (Build.VERSION.SDK_INT >= 30 && wantMic) {
             ServiceCompat.startForeground(this, 1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             micOk = true

@@ -22,7 +22,7 @@ class Bridge(private val act: MainActivity) {
     fun startTracking(alarmEnd: Double, windowMin: Int) {
         val end = alarmEnd.toLong()
         Store.startSession(ctx, end, windowMin)
-        ContextCompat.startForegroundService(ctx, Intent(ctx, TrackingService::class.java))
+        try { ContextCompat.startForegroundService(ctx, Intent(ctx, TrackingService::class.java)) } catch (_: Exception) { Store.markStopped(ctx) }
     }
 
     @JavascriptInterface
@@ -216,6 +216,12 @@ class Bridge(private val act: MainActivity) {
     /** Saves a tracked night with its sleep stages ([[startMs, endMs, stage], …], Health Connect stage codes). */
     @JavascriptInterface
     fun hcWriteStages(start: Double, end: Double, id: String, stages: String) = act.healthWrite(start.toLong(), end.toLong(), id, stages)
+
+    /** Opens the privacy policy screen. */
+    @JavascriptInterface
+    fun openPrivacy() {
+        act.runOnUiThread { try { act.startActivity(android.content.Intent(act, PrivacyActivity::class.java)) } catch (_: Exception) { } }
+    }
 
     /** Opens Android's print screen for the current page (print or save as PDF). */
     @JavascriptInterface

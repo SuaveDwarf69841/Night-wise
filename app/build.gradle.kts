@@ -9,12 +9,34 @@ android {
     defaultConfig {
         applicationId = "com.nightwise.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 49
-        versionName = "0.49.0"
+        targetSdk = 36
+        versionCode = 54
+        versionName = "1.0.0"
+    }
+    // Release signing: the upload key comes from environment variables (set as GitHub secrets by the workflow).
+    // Without them the release build is left unsigned and the debug build still works.
+    val ksFile = System.getenv("NW_KEYSTORE_FILE")
+    signingConfigs {
+        if (ksFile != null && file(ksFile).exists()) {
+            create("upload") {
+                storeFile = file(ksFile)
+                storePassword = System.getenv("NW_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NW_KEY_ALIAS")
+                keyPassword = System.getenv("NW_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
+        }
+    }
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

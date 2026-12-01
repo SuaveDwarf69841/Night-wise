@@ -5,8 +5,13 @@ import android.os.Bundle
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
-/** Shown by Health Connect when you ask how Nightwise uses your sleep data. */
+/**
+ * The privacy policy. Health Connect opens this screen when someone asks how Nightwise uses their sleep data,
+ * and the app links to it from Journal → Privacy.
+ */
 class PrivacyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -14,16 +19,47 @@ class PrivacyActivity : ComponentActivity() {
         val t = TextView(this)
         t.setTextColor(Color.parseColor("#E8EEE9"))
         t.textSize = 16f
-        t.setPadding(pad, pad * 2, pad, pad)
-        t.text = "How Nightwise uses your sleep data\n\n" +
-            "Nightwise reads sleep sessions from Health Connect so it can learn your body-clock type, " +
-            "sleep need and sleep debt, and plan your bedtime.\n\n" +
-            "If you turn on \"Save nights I track here to Health Connect\", nights recorded by Nightwise " +
-            "are written back so other apps can use them.\n\n" +
-            "Your data stays on this phone. Nightwise has no internet access and never sends your data anywhere."
+        t.setLineSpacing(0f, 1.2f)
+        t.setPadding(pad, pad, pad, pad)
+        t.text = POLICY
         val s = ScrollView(this)
         s.setBackgroundColor(Color.parseColor("#0B1418"))
         s.addView(t)
         setContentView(s)
+        ViewCompat.setOnApplyWindowInsetsListener(s) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    companion object {
+        const val POLICY = "Nightwise privacy policy\n\n" +
+            "Nightwise keeps your sleep data on your phone. It has no internet access, no accounts, no ads and no analytics, " +
+            "and it never sends your data to the developer or anyone else.\n\n" +
+            "What Nightwise stores on your phone\n" +
+            "• The nights you log or track: bed and wake times, time to fall asleep, wakings, morning ratings, energy check-ins, sleep notes and naps.\n" +
+            "• Movement during tracked nights, from the phone's motion sensor.\n" +
+            "• If you turn on \"Listen while I sleep\": a summary of the sounds heard (snoring, talking, coughs, movement) and, if you keep recordings, short audio clips of those moments. Sound is analysed on the phone. Clips are kept for your latest 14 tracked nights and you can delete them at any time.\n" +
+            "• Your alarms, settings, commitments, experiments and questionnaire answers (including the sleep apnoea check).\n" +
+            "• Files you import from Sleep Cycle.\n\n" +
+            "Health Connect\n" +
+            "If you allow it, Nightwise reads sleep sessions (including sleep stages and past data) from Health Connect, so it can learn your sleep need and body clock from apps such as Samsung Health. " +
+            "If you turn on \"Save nights I track here\", nights recorded by Nightwise are written to Health Connect so your other apps can use them. " +
+            "Nightwise uses this data only to provide its sleep tracking, insights and planning, never for advertising, and doesn't transfer it to anyone. " +
+            "You can change these permissions in Health Connect at any time.\n\n" +
+            "Permissions\n" +
+            "Notifications (alarms and reminders), exact alarms (so alarms ring on time), full-screen alarms (to show the alarm on the lock screen), " +
+            "motion sensors and a foreground service (to track overnight), microphone (only if you turn on listening), and starting after a restart (to keep alarms set).\n\n" +
+            "Backups and deleting your data\n" +
+            "Nightwise keeps 14 daily backups on the phone. If Android's own phone backup is on, it includes your journal and settings but never the sound recordings. " +
+            "You can export a copy (Journal → Your data → Copy backup), and delete everything with Journal → Your data → Delete everything, or by uninstalling the app.\n\n" +
+            "Children\n" +
+            "Nightwise is not directed at children under 13.\n\n" +
+            "Not medical advice\n" +
+            "Nightwise is a wellness tool. It doesn't diagnose or treat any condition.\n\n" +
+            "Changes and contact\n" +
+            "If this policy changes, the new version will be shown here and on the Google Play listing. " +
+            "Questions: use the developer email address on Nightwise's Google Play listing."
     }
 }

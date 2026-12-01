@@ -44,11 +44,11 @@ class SleepSounds : Service() {
             if (kind !in KINDS) return
             val i = Intent(ctx, SleepSounds::class.java).putExtra("kind", kind)
                 .putExtra("vol", volume.coerceIn(0, 100)).putExtra("min", minutes.coerceIn(0, 240))
-            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+            try { if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i) } catch (_: Exception) { }
         }
 
         fun stop(ctx: Context) {
-            ctx.startService(Intent(ctx, SleepSounds::class.java).putExtra("stop", true))
+            try { ctx.startService(Intent(ctx, SleepSounds::class.java).putExtra("stop", true)) } catch (_: Exception) { }
         }
 
         fun stateJson(): String =
@@ -99,7 +99,7 @@ class SleepSounds : Service() {
             .addAction(0, "Stop", stopPi)
             .build()
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
-        ServiceCompat.startForeground(this, NOTIF_ID, n, type)
+        try { ServiceCompat.startForeground(this, NOTIF_ID, n, type) } catch (_: Exception) { stopSelf() }
     }
 
     private fun stopForegroundCompat() {
