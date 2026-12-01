@@ -10,8 +10,8 @@ android {
         applicationId = "com.nightwise.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "0.31.0"
+        versionCode = 49
+        versionName = "0.49.0"
     }
     buildTypes {
         release { isMinifyEnabled = false }

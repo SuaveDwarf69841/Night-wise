@@ -6,7 +6,7 @@ A sleep and circadian-rhythm app that learns your body clock as you add nights.
 
 - **Alarm clock (Alarms tab):**
   - **Alarms:** as many as you like, each with repeat days, a label, and on/off switches.
-  - **Snooze:** off, 5, 9 or 15 minutes.
+  - **Snooze:** off, 5, 9 or 15 minutes, or **smart** (like Sleep Cycle's intelligent snooze): each snooze is half the time left, so after an early smart-window ring you're up by your set time, and otherwise within 30 minutes (15, 8, 4, 2, 1 min).
   - **Sound:** gentle rising (with a sunrise screen) or full volume, with or without vibration.
   - **Turning it off:** optionally solve 1 or 3 sums before it stops.
   - **Smart wake window:** with sleep tracking on, it rings up to 15, 30 or 45 minutes early, at a light moment.
@@ -33,7 +33,8 @@ A sleep and circadian-rhythm app that learns your body clock as you add nights.
 - **Sleep notes.** Shows how caffeine, alcohol, exercise and other notes change how fast you fall asleep, how long you sleep and how your next day goes.
 - **Health Connect:**
   - Imports sleep from Samsung Health, Fitbit, Pixel Watch, Oura, Garmin and other apps that share with Health Connect, including sleep stages, going as far back as Health Connect allows.
-  - Can also save the nights you track in Nightwise back to Health Connect.
+  - Can also save the nights you track in Nightwise back to Health Connect, with deep, light and awake stages, so they show in Samsung Health and other apps.
+  - Optional automatic sync: new nights from the last 2 weeks come in quietly when you open Nightwise (at most every 30 minutes, and only once reading is allowed).
 - **Today's timing:**
   - a caffeine cut-off that moves earlier if your own data shows caffeine hurts your sleep
   - when to get bright light and when to dim the lights, depending on whether your plan is shifting earlier, later or holding
@@ -43,14 +44,17 @@ A sleep and circadian-rhythm app that learns your body clock as you add nights.
 - **Wind-down routine:** a checklist you can edit, with streaks. Nights where you did the routine are compared with nights where you didn't, so you can see whether it helps you.
 - **Bedtime sounds:** pink, brown and white noise, rain and ocean, all generated on the phone (nothing to download), with a sleep timer that fades out. Sound plays while Nightwise is open. If your phone pauses it when the screen locks, leave the app in the foreground.
 - **Sleep vs need over time:** a 7-night rolling average of your sleep against your need, with any shortfall shaded, plus a trend line showing how regular your bedtime is.
-- **Not included:** snoring or sleep-talk detection. That would mean recording with the microphone all night, and Nightwise deliberately has no microphone access and no internet access.
 - **First-launch walkthrough:** 3 short screens covering what Nightwise learns, setting alarms up to ring reliably, and bringing in your history.
 - **Sleep efficiency:** the share of your time in bed spent asleep. If it stays under 85%, you get simple CBT-I-style habit tips and a suggestion to talk to a doctor if it's been going on for a long time.
 - **Safe, live syncing in the web version:** changes on one device appear on your other open devices within seconds, and each save merges with what the other device saved. The newest edit of a night wins, and deleted nights stay deleted. A stress test (random saves, reloads, new devices, slow or failing connections) and a two-devices-at-once test both pass without losing a night.
 - **Automatic backups:** a copy of everything every day, keeping the last 14, which you can restore from the Journal tab. They're kept in the app's private storage, which Android's own phone backup includes if you have it on.
 - **Accessibility:** follows your phone's font size, adds screen-reader labels on the rating buttons and spoken announcements for messages, turns off animations if you've asked your phone to reduce motion, and uses higher-contrast secondary text.
 - **Shift-work mode:** mark day, evening, night and off shifts on a 14-day calendar, with a repeat-pattern button. Each day gets its own plan: a nap before a night shift, bright light in the first half of the shift and dim light later, sunglasses home only if someone else is driving, a dark day-sleep window, a recovery day after a run of nights, and a ramp-up before the first night. Day sleep isn't counted against your body-clock estimate, and "irregular timing" warnings are paused.
+- **Your sleeper profile (Rhythm tab):** after 14 nights, your body-clock group (the Munich ChronoType Questionnaire's seven groups, extreme early to extreme late), your sleeper type (good, irregular, napper, dissatisfied/restless or short sleeper, the groups found when sleep researchers cluster large samples of adults) with the reason, and a six-spoke chart of Buysse's Ru-SATED sleep-health dimensions (regularity, satisfaction, alertness, timing, efficiency, duration) with the biggest gain to work on. It's also in the doctor report.
+- **Plan for your type (Rhythm tab):** enter your commitments (the latest you can get up each day, and evenings you're busy until late), or let Nightwise use your fixed wake time, alarms and shifts. It plans each day's lights-out and wake time from your sleep need, lets free days run at most an hour later (30 minutes for irregular sleepers) to limit social jet lag, checks how far your body clock is from what your commitments allow and what's realistic to change, and gives up to 5 steps for your type (light timing for late or early types, gradual 15–20 minute bedtime moves, a fixed wake time, nap limits, or CBT-I-style stimulus control with time in bed matched to your sleep, never under 6 hours, with safety notes). One tap turns on bedtime reminders, sets alarms for the wake times, starts a matching 14-day experiment or opens the shift planner. Tonight's target follows the same commitments.
+- **Sleep apnoea check (Rhythm tab):** the 8-question STOP-Bang screen (snoring, tiredness, observed pauses, blood pressure, BMI over 35, age over 50, neck over 40 cm, male), with the snoring question pre-filled from listening mode and your measured snoring shown alongside. Results say "low likelihood" (0–2) or "worth raising with a doctor" (3+, or 2 with an hour or more of snoring a night), never a diagnosis, and explain that STOP-Bang catches most cases but also flags many people who don't have apnoea. The result goes in the doctor report; you can retake it or delete your answers.
 - **Weekly report:** this week compared with last week.
+- **Report for your doctor (Journal tab):** a printable sleep diary (bed, time to fall asleep, wakings, wake, sleep, quality, rating, snoring, notes) with a summary, for the last 2 weeks, 30 days or 3 months. On Android it opens the system print screen, where you can also save it as a PDF.
 - **Home-screen widget:** tonight's bedtime, wake time and sleep debt.
 - **Sunrise alarm screen:** the screen glows from night blue to dawn while the alarm sound rises.
 - **Sleep Cycle import:**
@@ -80,6 +84,18 @@ A sleep and circadian-rhythm app that learns your body clock as you add nights.
   - **Missed alarm:** a notification if the alarm rang for 15 minutes unanswered.
   - **TalkBack:** wrong answers and shake progress on the alarm screen are read aloud.
   - **Widget:** opens Alarms when no alarm is set.
+- **Listen while I sleep (optional, like Sleep Cycle's sound mode):**
+  - Track with the phone on the bedside table: movement is heard (bedding rustle) as well as felt.
+  - Snoring minutes and a snoring band on each night.
+  - Clips of snoring, sleep talk, coughs and loud noises, played back in the app and kept on the phone for the latest 14 tracked nights.
+  - Insights: your snoring trend, and which tags (such as alcohol) go with more snoring.
+  - Snore nudges (optional): a short double buzz when snoring fills 2 minutes in a row, at most every 10 minutes and not in the first 20, to get you to shift position. Snore nudges is also an experiment you can run.
+  - Snore remedies: experiments measure snoring minutes before and during a change (side sleeping, nasal strips or spray, raising the head of the bed, no alcohol), and one is suggested when you snore a lot.
+  - Sound is analysed on the phone and never uploaded.
+  - The classifier is mirrored in `tools/sound-sim.js` and tested on synthetic night sounds. `sh tools/parity/run.sh` compiles the real `SoundAnalyzer.kt` (with the Kotlin compiler bundled in Gradle) and checks that it finds the same events as the mirror.
+- **Sleep quality %:** a score for each night, made of duration against your need (40%), continuity (25%), timing against your body clock (20%) and regularity (15%). It shows on Tonight, the Journal and each night's details. Rhythm has a 30-night trend with time asleep against time in bed, and says how well the score matches your morning ratings. The weights were checked against simulated sleepers (`tools/calibrate-quality.js`; current weights r ≈ 0.48, better than the alternatives tried).
+- **Sleep stages:** deep, light and awake percentages for tracked nights, estimated from movement (and sound when listening).
+- **Sleep sounds:** pink, brown and white noise, rain, ocean and fan, all generated on the phone, with a volume control and a fade-out timer. On Android they play from a small media service (notification with Stop), so they keep going with the screen off. Listening pauses while they play; those minutes show grey on the night graph and are left out of the stage percentages.
 - **Tonight layout:** urgent cards (quick log, travel) come first, then the plan, then at most 3 prompt cards in all; the rest fold under "More for today".
 
 ## How accurate is it?
@@ -149,6 +165,17 @@ The app has **no internet permission**. Your sleep data stays on the phone. You 
 It's a self-tracking tool, not a medical device.
 
 
+## Offline checks of the Android code
+
+The Android SDK isn't needed for these. They use the Kotlin compiler that ships with Gradle.
+- `sh tools/kt-tests/run.sh` compiles `Logic.kt` and runs 18 tests covering:
+  - alarm timing, including weekdays, daylight saving and time-zone changes
+  - the smart-alarm light-sleep decision, felt or heard
+  - the stale-session cutoff
+  - the bedtime weekday
+  - the WAV writer
+- `sh tools/parity/run.sh` checks that `SoundAnalyzer.kt` finds the same events as `tools/sound-sim.js`.
+
 ## Notification IDs and request codes
 
 Kept in one place so new features don't collide. A PendingIntent is identified by its request code and its intent, not counting extras, so two MainActivity intents that carry different extras must use different codes.
@@ -163,6 +190,9 @@ Kept in one place so new features don't collide. A PendingIntent is identified b
 | 6 | Wake-up check | Receivers.kt (CheckReceiver) |
 | 7 | Missed alarm | AlarmActivity.kt |
 | 8 | "Log last night?" | Receivers.kt (QuickLogReceiver) |
+| 9 | Sleep sounds playing | SleepSounds.kt |
+
+The tracking notification (ID 1) also covers listening; on Android 14+ the service runs as type health|microphone when listening is on.
 
 | Request code | Type | Used for |
 |---|---|---|
@@ -185,3 +215,5 @@ Kept in one place so new features don't collide. A PendingIntent is identified b
 | 57 | Activity | Quick-log reminder → app (tab=tonight, quick) |
 | 60 | Broadcast | Wake-up check "ask" |
 | 61 | Broadcast | Wake-up check "I'm up" |
+| 70 | Service | Sleep sounds "Stop" |
+| 71 | Activity | Sleep sounds notification → app |

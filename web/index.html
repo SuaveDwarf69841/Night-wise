@@ -56,7 +56,7 @@ textarea{min-height:80px}
 .fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .switch{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.switch input{width:22px;height:22px;accent-color:var(--dawn)}
 .acto{display:grid;gap:4px}
-.ar{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--mut);cursor:pointer;background:none;border:0;padding:2px 0;text-align:left}
+.qv{font-size:12px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.ar{display:grid;grid-template-columns:62px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;color:var(--mut);cursor:pointer;background:none;border:0;padding:2px 0;text-align:left}
 .tr{position:relative;height:18px;background:var(--panel2);border-radius:5px;overflow:hidden}
 .tr i{position:absolute;top:2px;bottom:2px;border-radius:4px;background:var(--moon)}
 .tr .ideal{position:absolute;top:0;bottom:0;background:rgba(92,182,168,.18);border-left:1px dashed var(--sea);border-right:1px dashed var(--sea)}
@@ -81,7 +81,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 @media(max-width:420px){.fr{grid-template-columns:minmax(0,1fr)}.fr.fr2{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){#hand{transition:transform .6s}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+#report{position:fixed;inset:0;z-index:50;overflow:auto;background:#fff;color:#111;padding:16px;font-size:13px}
+#report table{width:100%;border-collapse:collapse;font-size:12px}#report th,#report td{border-bottom:1px solid #ddd;padding:3px 4px;text-align:left;vertical-align:top}#report h1{font-size:20px;margin:0 0 2px}#report h2{font-size:15px;margin:14px 0 4px;color:#111}
+#report .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px}#report .rg div{border-bottom:1px solid #eee;padding:2px 0}#report .rg b{display:block;font-size:14px}#report .noprint button{margin:0 8px 10px 0}
+@media print{body>*:not(#report){display:none!important}#report{position:static;padding:0}#report .noprint{display:none}@page{margin:14mm}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><div id="report" class="hide" role="dialog" aria-label="Sleep report"></div>
 <div class="wrap">
 <header><div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#f2ead0"/><circle cx="18" cy="9" r="10" fill="#0b1418"/></svg>Nightwise</div><span class="chip" id="sync">Saving on this device</span></header>
 <nav role="tablist">
@@ -107,6 +111,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    <div class="lbl" id="planLbl">Tonight's target bedtime</div>
    <div class="big" id="bedBig">—</div>
    <div class="muted" id="wakeLine"></div>
+   <a href="#typePlanCard" class="small" id="toPlan" style="display:inline-block;margin:4px 0 2px;color:#5cb6a8">Your week, planned for your type →</a>
    <div class="stats" id="stats"></div>
    <div class="row" id="quick"></div>
   </div>
@@ -125,7 +130,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
  <div class="card" id="routineCard"></div>
  <div class="card" id="soundCard"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Bedtime sounds</h2><span class="tag" id="sndState">off</span></div>
   <p class="small muted" style="margin:6px 0 10px">Steady noise masks household sounds while you fall asleep. Generated on your phone, no downloads. It fades out gently at the end of the timer.</p>
-  <div class="chips" id="sndTypes"><button type="button" data-s="pink" aria-pressed="false">Pink noise</button><button type="button" data-s="brown" aria-pressed="false">Brown noise</button><button type="button" data-s="white" aria-pressed="false">White noise</button><button type="button" data-s="rain" aria-pressed="false">Rain</button><button type="button" data-s="ocean" aria-pressed="false">Ocean</button></div>
+  <div class="chips" id="sndTypes"><button type="button" data-s="pink" aria-pressed="false">Pink noise</button><button type="button" data-s="brown" aria-pressed="false">Brown noise</button><button type="button" data-s="white" aria-pressed="false">White noise</button><button type="button" data-s="fan" aria-pressed="false">Fan</button><button type="button" data-s="rain" aria-pressed="false">Rain</button><button type="button" data-s="ocean" aria-pressed="false">Ocean</button></div>
   <div class="fr" style="margin-top:12px"><div class="f"><label for="sndVol">Volume</label><input type="range" id="sndVol" min="0" max="100" value="45" style="accent-color:var(--sea);min-height:44px"></div>
   <div class="f"><label for="sndTimer">Fade out after</label><select id="sndTimer"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="0">Keep playing</option></select></div></div>
   <button class="btn hide" id="sndStop">Stop</button></div>
@@ -157,7 +162,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="card" id="chronoCard"></div>
   <div class="card" id="needCard"></div>
  </div>
+ <div class="card" id="profCard"></div>
+ <div class="card" id="typePlanCard"></div>
+ <div class="card" id="apneaCard"></div>
  <div class="card" id="sriCard"></div>
+ <div class="card hide" id="qTrendCard"></div>
  <div class="card" id="shiftCard"></div>
  <div class="card" id="shiftSet"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Shift work</h2><label class="switch" style="min-height:44px"><input type="checkbox" class="tog" id="swOn" aria-label="Shift work mode"></label></div>
   <p class="small muted" style="margin:6px 0 10px">For rotating or night shifts. Mark your shifts and Nightwise plans each sleep, nap and light window around them, and stops counting day sleep as "irregular".</p>
@@ -177,10 +186,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="f" style="margin:6px 0 8px"><label for="remLead">Remind me</label><select id="remLead"><option value="15">15 min before bedtime</option><option value="30">30 min before bedtime</option><option value="60">1 hour before bedtime</option></select></div>
   <p class="small muted" id="remNote" style="margin:0"></p>
   <label class="switch" style="margin-top:8px"><input type="checkbox" id="lightOn"> Morning light nudge</label>
-  <p class="small muted" id="lightNote" style="margin:0"></p><div id="permNote" class="small" style="margin-top:8px"></div></div>
+  <p class="small muted" id="lightNote" style="margin:0"></p><div id="permNote" class="small" style="margin-top:8px"></div>
+  <div id="sndSet" class="hide" style="margin-top:10px"><h3 style="margin:0 0 4px">Night sounds</h3><p class="small muted" id="sndNote" style="margin:0 0 8px"></p><button class="btn ghost" id="sndDelAll" type="button">Delete all recordings</button></div></div>
   <div class="card" id="setCard"><h3>Fixed wake time</h3><p class="muted small" style="margin:0 0 10px">If work or school sets your alarm, the plan builds backwards from it. Leave blank to let your body choose.</p>
    <p class="small" style="margin:0 0 10px"><button class="btn ghost" id="rQuiz" type="button">Redo the setup questions</button></p>
-   <div class="row"><input type="time" id="fixedWake" style="max-width:170px"><button class="btn" id="saveWake">Use it</button><button class="btn ghost" id="clearWake">Clear</button></div></div>
+   <div class="row"><input type="time" id="fixedWake" style="max-width:170px" aria-label="Fixed wake time"><select id="fixedDays" style="max-width:170px" aria-label="Days it applies"><option value="all">Every day</option><option value="work">Mon–Fri only</option></select><button class="btn" id="saveWake">Use it</button><button class="btn ghost" id="clearWake">Clear</button></div></div>
  </div>
  <div class="card" id="notesCard"><h2>Sleep notes vs. your nights</h2><p class="muted small" style="margin:-4px 0 10px">Each note needs 3+ nights with it and 3+ without before it shows here.</p><div id="tagTable" class="scroll"></div></div>
  <div class="card hide" id="flowCard"><h2>Sleep vs need over time</h2><p class="muted small" style="margin:-4px 0 8px">7-night rolling average of sleep (teal) against your sleep need (dashed). Below: how much your bedtime varied over each week.</p>
@@ -209,9 +219,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <p class="small muted" id="scNote" style="margin:10px 0 0">Brings in bed and wake times, time to fall asleep, your wake-up mood and sleep notes. Nights you've already logged here are kept as they are.</p></div>
  <div class="card hide" id="hcCard"><h2>Health Connect</h2><p class="small" style="margin:-4px 0 10px">Bring in sleep recorded by Samsung Health, Fitbit, Pixel Watch, Oura, Garmin and other apps that share with Health Connect, as far back as they allow.</p>
   <div class="row"><button class="btn pri" id="hcImport">Import from Health Connect</button></div>
-  <label class="switch" style="margin-top:8px"><input type="checkbox" id="hcWrite"> Save nights I track here to Health Connect</label>
+  <label class="switch" style="margin-top:8px"><input type="checkbox" id="hcWrite"> Save nights I track here to Health Connect, with their sleep stages</label>
+  <label class="switch" style="margin-top:8px"><input type="checkbox" id="hcAuto"> Bring in new nights automatically when I open Nightwise</label>
   <p class="small muted" id="hcNote" style="margin:6px 0 0"></p></div>
  <div class="card hide" id="abCard"><h2>Automatic backups</h2><p class="small muted" style="margin:-4px 0 10px">Nightwise saves a copy of everything on this phone every day and keeps the last 14. Android also includes them in your phone's own backup if that's turned on.</p><div id="abList"></div></div>
+ <div class="card" id="repCard"><h2>Report for your doctor</h2><p class="small muted" style="margin:-4px 0 10px">A one-page sleep diary and summary, like the one sleep clinics ask for. Print it or save it as a PDF.</p>
+  <div class="row"><select id="repDays" aria-label="Report length" style="width:auto"><option value="14">Last 2 weeks</option><option value="30" selected>Last 30 days</option><option value="90">Last 3 months</option></select><button class="btn" id="repGo">Make report</button></div></div>
  <div class="card"><h2>Your data</h2>
   <p class="muted small" id="dataNote" style="margin:-4px 0 12px"></p>
   <div class="row"><button class="btn" id="loadSample">Load sample data</button><button class="btn" id="exportBtn">Copy backup</button><button class="btn" id="importBtn">Restore backup</button><button class="btn ghost" id="wipeBtn">Delete everything</button></div>
@@ -227,6 +240,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
  <div class="row" style="margin-top:14px;justify-content:space-between"><span class="small muted" id="introStep"></span><div class="row"><button class="btn ghost" id="introSkip">Skip</button><button class="btn pri" id="introNext">Next</button></div></div></dialog>
 <dialog id="quizDlg"><h3>4 quick questions</h3><p class="small muted" style="margin:0 0 12px">Your answers give Nightwise a head start until your own nights take over. Skip any you're unsure of.</p>
  <div class="f"><label for="qWork">On work or school days, when does your alarm go off?</label><input type="time" id="qWork"></div>
+ <label class="switch" style="margin:-2px 0 10px"><input type="checkbox" id="qFix" checked> Plan around this wake time on Mon–Fri</label>
  <div class="fr"><div class="f"><label for="qSleep">On free days, when do you fall asleep?</label><input type="time" id="qSleep"></div><div class="f"><label for="qFree">…and wake up with no alarm?</label><input type="time" id="qFree"></div></div>
  <div class="f"><label for="qNeed">How much sleep leaves you feeling your best?</label><select id="qNeed"><option value="">Not sure</option><option>6.5</option><option>7</option><option>7.5</option><option>8</option><option>8.5</option><option>9</option><option>9.5</option></select></div>
  <p class="small" id="qOut" style="margin:0 0 12px"></p>
@@ -235,7 +249,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
  <div class="f"><label for="aTime">Time</label><input type="time" id="aTime" style="font-size:28px;min-height:60px"></div>
  <div class="f" style="margin-top:6px"><span>Repeat</span><div class="chips" id="aDays"></div></div>
  <div class="f"><label for="aLabel">Label</label><input type="text" id="aLabel" maxlength="40" placeholder="Work" style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%"></div>
- <div class="fr"><div class="f"><label for="aSnooze">Snooze</label><select id="aSnooze"><option value="0">No snooze</option><option value="5">5 min</option><option value="9">9 min</option><option value="15">15 min</option></select></div><div class="f"><label for="aChal">To turn it off</label><select id="aChal"><option value="none">Just tap</option><option value="math">Solve a sum</option><option value="math3">Solve 3 sums</option><option value="shake">Shake the phone 30 times</option><option value="phrase">Type a wake-up phrase</option></select></div></div>
+ <div class="fr"><div class="f"><label for="aSnooze">Snooze</label><select id="aSnooze"><option value="0">No snooze</option><option value="5">5 min</option><option value="9">9 min</option><option value="15">15 min</option><option value="-1">Smart: shorter each time</option></select></div><div class="f"><label for="aChal">To turn it off</label><select id="aChal"><option value="none">Just tap</option><option value="math">Solve a sum</option><option value="math3">Solve 3 sums</option><option value="shake">Shake the phone 30 times</option><option value="phrase">Type a wake-up phrase</option></select></div></div>
  <div class="fr"><div class="f"><label for="aSound">Sound</label><select id="aSound"><option value="gentle">Gentle, rising (sunrise)</option><option value="loud">Full volume</option></select></div></div>
  <div class="row hide" id="aSoundRow" style="margin:4px 0 8px"><button class="btn" type="button" id="aPick">Choose alarm sound</button><span class="small muted" id="aSoundName">Default alarm sound</span></div>
  <details id="aMore" style="margin:6px 0 8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">More options</summary><div style="padding-top:4px">
@@ -247,7 +261,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
  <p class="small muted" id="aNote" style="margin:4px 0 12px"></p>
  <div class="row"><button class="btn pri" id="aSave">Save</button><button class="btn ghost" id="aCancel">Cancel</button><button class="btn ghost hide" id="aDel" style="margin-left:auto">Delete</button></div></dialog>
 <dialog id="trackDlg"><h3>Start sleep tracking</h3>
-<p class="muted small">Put your phone face-down on the mattress near your pillow, ideally plugged in. Its motion sensor maps light and deep sleep through the night, and the smart alarm wakes you at a light moment.</p>
+<p class="muted small" id="tPlace">Put your phone face-down on the mattress near your pillow, ideally plugged in. Its motion sensor maps light and deep sleep through the night, and the smart alarm wakes you at a light moment.</p>
+<div id="tListenBox" class="hide" style="margin:0 0 10px"><label class="switch"><input type="checkbox" id="tListen"> Listen while I sleep</label><label class="switch" style="margin-top:6px"><input type="checkbox" id="tClips" checked> Keep recordings of snoring, talking, coughs and loud noises</label><label class="switch hide" id="tNudgeBox" style="margin-top:6px"><input type="checkbox" id="tNudge"> Nudge me when I snore (a short buzz, at most every 10 min)</label><p class="small muted" id="tListenNote" style="margin:4px 0 0"></p></div>
 <label class="switch"><input type="checkbox" id="tAlarm" checked> Smart alarm</label>
 <p class="small hide" id="tUsing" style="margin:0 0 8px"></p>
 <div class="fr"><div class="f" id="tWakeBox"><label for="tWake">Latest wake-up</label><input type="time" id="tWake"></div><div class="f"><label for="tWin">Wake window</label><select id="tWin"><option value="0">Exact time</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option></select></div></div>
@@ -348,25 +363,72 @@ async function connect(){
 /* ---------- native (Android app) ---------- */
 const NAT=!!(window.Android&&window.Android.isNative);
 const natState=()=>{try{return JSON.parse(window.Android.trackingState())}catch(e){return {active:false}}};
+// Movement felt (accelerometer) and, when listening, heard (rustling from the bedside). A minute counts as
+// restless if either stream is well above its own quiet level, so tracking works on the mattress or the table.
 function analyzeMotion(sess){const s=(sess.samples||[]).filter(x=>Array.isArray(x)&&isFinite(x[0])&&isFinite(x[1]));if(s.length<20)return null;
- const a=s.map(x=>x[1]),srt=[...a].sort((x,y)=>x-y),q=p=>srt[Math.min(srt.length-1,Math.floor(p*srt.length))];
- const thr=Math.max(q(.5)*2.5,q(.25)*4,.05),hi=a.map(v=>v>thr);
+ const qs=arr=>{const o=[...arr].sort((x,y)=>x-y);return p=>o[Math.min(o.length-1,Math.floor(p*o.length))]};
+ const a=s.map(x=>x[1]),q=qs(a),heard=s.filter(x=>x.length>=4).length>=s.length*.8;
+ // While Nightwise's own sleep sounds played, listening was paused: those minutes are unknown, not silent.
+ const gaps=(sess.sound||[]).filter(e=>Array.isArray(e)&&e[1]==='sounds'&&isFinite(e[0])&&+e[2]>0).map(e=>[+e[0],+e[0]+ +e[2]]),inGap=t=>gaps.some(g=>t>=g[0]&&t<g[1]+6e4);
+ let sa=heard?s.map(x=>+x[2]||0):null;if(sa&&gaps.length){const ok=sa.filter((v,i)=>!inGap(s[i][0])),med=ok.length?[...ok].sort((x,y)=>x-y)[ok.length>>1]:0;sa=sa.map((v,i)=>inGap(s[i][0])?med:v)}
+ const qS=heard?qs(sa):null;
+ const thr=Math.max(q(.5)*2.5,q(.25)*4,.05),thrS=heard?Math.max(qS(.5)*2.5,1.5):0,hi=a.map((v,i)=>v>thr||(heard&&sa[i]>thrS));
  let on=-1;for(let i=0;i+15<=hi.length;i++){let c=0;for(let j=i;j<i+15;j++)c+=hi[j]?1:0;if(c<=2){on=i;break}}if(on<0)on=0;
  const runs=[];let st=-1;for(let i=on;i<=hi.length;i++){if(i<hi.length&&hi[i]){if(st<0)st=i}else if(st>=0){runs.push([st,i-1]);st=-1}}
  const ups=runs.filter(r=>r[1]-r[0]+1>=4&&r[1]<hi.length-2).length;
  const after=hi.slice(on),restless=after.length?Math.round(after.filter(Boolean).length/after.length*100):0;
- const bins=[];for(let i=0;i<a.length;i+=5){const c=a.slice(i,i+5);bins.push(mean(c))}const bs=[...bins].sort((x,y)=>x-y),top=bs[Math.floor(bs.length*.95)]||1;
- return {bed:sess.start,wake:sess.end,lat:Math.max(0,Math.round((s[on][0]-sess.start)/6e4)),ups,restless,alarm:!!sess.alarmEnd,mv:{t0:s[0][0],step:5,v:bins.map(v=>Math.round(clamp(v/top,0,1)*100))}}}
+ const norm=arr=>{const b=[];for(let i=0;i<arr.length;i+=5)b.push(mean(arr.slice(i,i+5)));const bs=[...b].sort((x,y)=>x-y),top=bs[Math.floor(bs.length*.95)]||1;return b.map(v=>clamp(v/top,0,1))};
+ // A phone on the bedside table feels nothing but sensor noise; without real spikes that stream is left out.
+ const felt=!heard||q(.95)>=Math.max(q(.5)*2,.05),nS=heard?norm(sa):null,nA=felt?norm(a):nS.map(()=>0),bins=nA.map((v,i)=>nS?Math.max(v,nS[i]):v);
+ const gapB=heard&&!felt&&gaps.length?bins.map((_,i)=>inGap(s[Math.min(s.length-1,i*5)][0])?1:0):null;
+ const out={bed:sess.start,wake:sess.end,lat:Math.max(0,Math.round((s[on][0]-sess.start)/6e4)),ups,restless,alarm:!!sess.alarmEnd,mv:{t0:s[0][0],step:5,v:bins.map(v=>Math.round(v*100)),...(heard?{heard:1}:{}),...(gapB&&gapB.some(Boolean)?{gap:gapB}:{})}};
+ if(heard||sess.listened)out.snd=soundSummary(sess,s);return out}
+// Snoring minutes and a 5-minute snoring band, plus talking, coughs and loud noises with their clips (kept on the phone).
+function soundSummary(sess,s){const sn=[];for(let i=0;i<s.length;i+=5){const c=s.slice(i,i+5);sn.push(Math.round(clamp(c.reduce((t,x)=>t+(+x[3]||0),0)/(c.length*60),0,1)*100))}
+ const ev=(sess.sound||[]).filter(e=>Array.isArray(e)&&isFinite(e[0])&&typeof e[1]==='string'),cnt=t=>ev.filter(e=>e[1]===t).length;
+ const clips=ev.filter(e=>e[4]&&/^[0-9]+_[a-z]+\.wav$/.test(e[4])).slice(0,40).map(e=>({t:+e[0],k:e[1],f:e[4],d:+e[2]||0}));
+ return {aid:ev.filter(e=>e[1]==='sounds'&&+e[2]>0).slice(0,10).map(e=>[+e[0],Math.round(+e[2]/6e4)]),snore:Math.round(s.reduce((t,x)=>t+(+x[3]||0),0)/60),sn,talk:cnt('talk'),cough:cnt('cough'),noise:ev.filter(e=>e[1]==='noise'&&+e[3]>=20).length,clips,dir:/^[0-9]{1,16}$/.test(String(sess.clipDir||''))?String(sess.clipDir):''}}
 function graphSVG(mv,W,Hh){if(!mv||!mv.v||!mv.v.length)return '';const n=mv.v.length,bw=W/n;let g='';
- mv.v.forEach((v,i)=>{const h=Math.max(1.5,v/100*(Hh-18));const col=v>55?'#e2725b':v>20?'#c9c2a8':'#5cb6a8';g+=`<rect x="${(i*bw).toFixed(1)}" y="${(Hh-18-h).toFixed(1)}" width="${Math.max(1,bw-1).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${col}"/>`});
+ mv.v.forEach((v,i)=>{const h=Math.max(1.5,v/100*(Hh-18));const col=mv.gap&&mv.gap[i]?'#4a5c63':v>55?'#e2725b':v>20?'#c9c2a8':'#5cb6a8';g+=`<rect x="${(i*bw).toFixed(1)}" y="${(Hh-18-h).toFixed(1)}" width="${Math.max(1,bw-1).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${col}"/>`});
  const t0=mv.t0,t1=mv.t0+n*mv.step*6e4;
  return `<svg width="100%" viewBox="0 0 ${W} ${Hh-18}" preserveAspectRatio="none" style="display:block;height:${Hh-18}px" role="img" aria-label="Movement through the night">${g}</svg><div class="row small muted" style="justify-content:space-between"><span>${esc(fmtC(locH(t0)))}</span><span>${esc(fmtC(locH(t1)))}</span></div>`}
-function showGraph(n){const el=$('#fGraph');const sc=n&&(n.src==='sleepcycle'||n.src==='hc')?scLine(n):'';if(!n||(!n.mv&&!sc)){el.classList.add('hide');el.innerHTML='';return}el.classList.remove('hide');
+function showGraph(n){const el=$('#fGraph');const sc=(n&&(n.src==='sleepcycle'||n.src==='hc')?scLine(n):'')+qualHTML(n);if(!n||(!n.mv&&!sc)){el.classList.add('hide');el.innerHTML='';return}el.classList.remove('hide');
  if(!n.mv){el.innerHTML=sc;return}
- el.innerHTML=sc+`<h3>Movement through the night</h3>${graphSVG(n.mv,600,110)}<p class="small muted" style="margin:6px 0 0">Teal = still, deep sleep · sand = light sleep · coral = restless or awake${n.restless!=null?` · restless ${n.restless}% of the night`:''}</p>`}
-function scLine(n){const b=[];if(n.scq!=null)b.push(`quality ${n.scq}%`);if(n.asleep)b.push(`asleep ${fmtD(n.asleep/60)}`);if(n.snore!=null)b.push(n.snore<=1&&n.snore>0?'snored':`snored ${n.snore} min`);if(n.hr)b.push(`${n.hr} bpm`);if(n.steps!=null)b.push(`${n.steps.toLocaleString()} steps`);if(n.reg!=null)b.push(`regularity ${n.reg}%`);
- if(n.deep!=null)b.push(`deep ${fmtD(n.deep/60)} · REM ${fmtD((n.rem||0)/60)} · light ${fmtD((n.light||0)/60)}`);
- return `<p class="small muted" style="margin:0 0 4px">Imported from ${esc(n.src==='hc'?(n.origin||'Health Connect'):'Sleep Cycle')}${b.length?': '+esc(b.join(' · ')):''}</p>`}
+ el.innerHTML=sc+`<h3>Movement through the night</h3>${stagesHTML(n.mv)}${graphSVG(n.mv,600,110)}<p class="small muted" style="margin:6px 0 0">Teal = still, deep sleep · sand = light sleep · coral = restless or awake${n.restless!=null?` · restless ${n.restless}% of the night`:''}</p>`+soundHTML(n)}
+function qualHTML(n){if(!n||!n.id||!M)return '';const q=qualities(M).get(n.id);if(!q)return '';const p=q.parts,bar=(l,v)=>`<div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap;margin:3px 0"><span class="small" style="width:86px">${l}</span><span style="flex:1;height:6px;border-radius:3px;background:#243b45;position:relative"><span style="position:absolute;left:0;top:0;bottom:0;width:${v}%;border-radius:3px;background:${qCol(v)}"></span></span><span class="small" style="width:30px;text-align:right">${v}</span></div>`;
+ return `<h3 style="margin:0 0 6px">Sleep quality <span style="color:${qCol(q.s)}">${q.s}%</span></h3>${bar('Duration',p.dur)}${bar('Continuity',p.cont)}${bar('Timing',p.tim)}${bar('Regularity',p.reg)}<p class="small muted" style="margin:4px 0 12px">Duration counts most (40%), then continuity (25%), timing against your body clock (20%) and regularity (15%).</p>`}
+// Share of the night in each colour band of the movement graph: still (likely deep), some movement (light), restless or awake.
+function stages(mv){if(!mv||!mv.v||!mv.v.length)return null;const c=[0,0,0];mv.v.forEach((v,i)=>{if(!(mv.gap&&mv.gap[i]))c[v>55?2:v>20?1:0]++});const n=c[0]+c[1]+c[2];if(!n)return null;return c.map(x=>Math.round(x/n*100))}
+function stagesHTML(mv){const st=stages(mv);if(!st)return '';const seg=(v,col,l)=>v?`<span title="${l} ${v}%" style="width:${v}%;background:${col}"></span>`:'';
+ return `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 6px" aria-hidden="true">${seg(st[0],'#5cb6a8','Deep')}${seg(st[1],'#c9c2a8','Light')}${seg(st[2],'#e2725b','Awake')}</div><p class="small" style="margin:0 0 8px">Deep ${st[0]}% · Light ${st[1]}% · Awake or restless ${st[2]}% <span class="muted">(estimated from movement${mv&&mv.heard?' and sound':''}, not brain waves)</span></p>`}
+// Quality over the last 30 nights, the 7-night average, and time asleep vs time in bed.
+function drawQTrend(m){const el=$('#qTrendCard');const Q=qualities(m),L=m.N.filter(x=>Q.has(x.id)).slice(-30);if(L.length<7){el.classList.add('hide');return}el.classList.remove('hide');
+ const W=600,Hh=120,bw=W/30,v=L.map(x=>Q.get(x.id).s),avg=v.map((_,i)=>mean(v.slice(Math.max(0,i-6),i+1)));
+ const bars=v.map((s,i)=>`<rect x="${((30-L.length+i)*bw+1).toFixed(1)}" y="${(Hh-s/100*Hh).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${(s/100*Hh).toFixed(1)}" rx="2" fill="${qCol(s)}" opacity=".85"><title>${fmtDate(L[i].wake,{weekday:'short',day:'numeric'})}: ${s}%</title></rect>`).join('');
+ const line=avg.map((a,i)=>`${i?'L':'M'}${((30-L.length+i)*bw+bw/2).toFixed(1)},${(Hh-a/100*Hh).toFixed(1)}`).join('');
+ const prev=m.N.filter(x=>Q.has(x.id)).slice(-60,-30),pm=prev.length>=7?mean(prev.map(x=>Q.get(x.id).s)):null,cm=mean(v),eff=mean(L.map(x=>x.dur/x.tib))*100;
+ const rated=m.N.filter(x=>Q.has(x.id)&&x.q!=null).slice(-90);let fit='';if(rated.length>=20){const a=rated.map(x=>Q.get(x.id).s),b=rated.map(x=>x.q),ma=mean(a),mb=mean(b),r=a.reduce((t,x,i)=>t+(x-ma)*(b[i]-mb),0)/Math.sqrt(a.reduce((t,x)=>t+(x-ma)**2,0)*b.reduce((t,x)=>t+(x-mb)**2,0)||1);
+  fit=`<p class="small muted" style="margin:8px 0 0">How well the score matches your mornings: ${r>=.5?'closely':r>=.3?'fairly well':r>=.1?'loosely':'not yet'} (r = ${r.toFixed(2)}, ${rated.length} rated nights).${r<.3?' Your mornings may depend on things the score can’t see, such as stress or caffeine; tag them and the insights will show it.':''}</p>`}
+ const scN=m.N.filter(x=>x.scq!=null&&Q.has(x.id)).slice(-365);if(scN.length>=20){const a=scN.map(x=>Q.get(x.id).s),b=scN.map(x=>x.scq),ma=mean(a),mb=mean(b),r=a.reduce((t,x,i)=>t+(x-ma)*(b[i]-mb),0)/Math.sqrt(a.reduce((t,x)=>t+(x-ma)**2,0)*b.reduce((t,x)=>t+(x-mb)**2,0)||1);
+  fit+=`<p class="small muted" style="margin:6px 0 0">Compared with Sleep Cycle’s own quality score on ${scN.length} imported nights: ${r>=.5?'they agree closely':r>=.3?'they mostly agree':r>=.1?'they agree loosely':'they measure different things'} (r = ${r.toFixed(2)}). Sleep Cycle weighs movement through the night; Nightwise weighs how long you slept for your need, and when.</p>`}
+ el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Sleep quality</h2><span class="tag">last ${L.length} nights</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0"><div><div class="big" style="font-size:28px;color:${qCol(cm)}">${Math.round(cm)}%</div><div class="small muted">average${pm!=null?` · ${Math.round(cm-pm)>=0?'+':'−'}${Math.abs(Math.round(cm-pm))} vs the 30 before`:''}</div></div><div><div class="big" style="font-size:28px">${Math.round(eff)}%</div><div class="small muted">of time in bed asleep</div></div></div>
+ <svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}" preserveAspectRatio="none" role="img" aria-label="Sleep quality for the last ${L.length} nights">${bars}<path d="${line}" fill="none" stroke="var(--ink,#f2ead0)" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".8"/></svg>
+ <p class="small muted" style="margin:6px 0 0">Bars: each night · line: 7-night average. Tap a night in the Journal to see what made its score.</p>${fit}`}
+/* ---------- night sounds (listening mode) ---------- */
+function cleanSnd(d){const N=v=>Math.max(0,Math.min(999,Math.round(+v||0)));return {aid:Array.isArray(d.aid)?d.aid.slice(0,10).filter(a=>Array.isArray(a)).map(a=>[+a[0]||0,N(a[1])]):[],snore:N(d.snore),sn:Array.isArray(d.sn)?d.sn.slice(0,400).map(v=>clamp(+v||0,0,100)):[],talk:N(d.talk),cough:N(d.cough),noise:N(d.noise),
+ clips:Array.isArray(d.clips)?d.clips.filter(c=>c&&/^[0-9]+_[a-z]+\.wav$/.test(c.f)&&KIND[c.k]).slice(0,40).map(c=>({t:+c.t||0,k:c.k,f:c.f,d:N(c.d)})):[],dir:/^[0-9]{1,16}$/.test(String(d.dir||''))?String(d.dir):''}}
+
+const KIND={snore:'Snoring',talk:'Talking',cough:'Cough',noise:'Noise'};
+function snoreBand(sn,W){if(!sn||!sn.length)return '';const bw=W/sn.length;return `<svg viewBox="0 0 ${W} 16" width="100%" height="16" role="img" aria-label="Snoring through the night" style="display:block;margin-top:4px">${sn.map((v,i)=>v>0?`<rect x="${(i*bw).toFixed(1)}" y="0" width="${Math.max(1,bw-.5).toFixed(1)}" height="16" rx="2" fill="#c9a2e8" opacity="${(.25+.75*v/100).toFixed(2)}"/>`:'').join('')}</svg>`}
+function soundHTML(n){const d=n&&n.snd;if(!d)return '';const bits=[d.snore?`Snoring ${fmtD(d.snore/60)}`:'No snoring heard',d.talk?`${d.talk} sleep talk${d.talk>1?'s':''}`:'',d.cough?`${d.cough} cough${d.cough>1?'s':''}`:'',d.noise?`${d.noise} loud noise${d.noise>1?'s':''}`:''].filter(Boolean);
+ const here=NAT&&d.dir&&d.clips&&d.clips.length,list=here?`<div class="grid" style="gap:8px;margin-top:8px">${d.clips.map(c=>`<div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap"><span class="small" style="min-width:110px">${esc(KIND[c.k]||c.k)} · ${esc(hm(c.t))}</span><audio controls preload="none" src="https://appassets.androidplatform.net/clips/${d.dir}/${encodeURIComponent(c.f)}" style="flex:1;min-width:0;height:36px"></audio><button type="button" class="btn ghost" data-clipdel="${esc(c.f)}" aria-label="Delete this recording" style="padding:6px 10px">✕</button></div>`).join('')}</div>`:'';
+ const aid=(d.aid||[]).map(a=>`${hm(a[0])}–${hm(a[0]+a[1]*6e4)}`).join(', ');
+ return `<h3 style="margin-top:14px">Sounds</h3>${d.sn&&d.snore?snoreBand(d.sn,600):''}<p class="small" style="margin:6px 0 0">${bits.join(' · ')}</p>${aid?`<p class="small muted" style="margin:4px 0 0">Sleep sounds played ${esc(aid)}; listening paused then (grey on the graph).</p>`:''}${list}${d.clips&&d.clips.length&&!here?`<p class="small muted" style="margin:6px 0 0">${d.clips.length} recording${d.clips.length>1?'s are':' is'} kept on the phone that tracked this night.</p>`:''}`}
+function scLine(n){const b=[];if(n.scq!=null)b.push(`quality ${n.scq}%`);if(n.asleep)b.push(`asleep ${fmtD(n.asleep/60)}`);if(n.snore!=null)b.push(n.snore===0?'no snoring':n.snore<=1?'snored':`snored ${n.snore} min`);if(n.hr)b.push(`${n.hr} bpm`);if(n.steps!=null)b.push(`${n.steps.toLocaleString()} steps`);if(n.reg!=null)b.push(`regularity ${n.reg}%`);
+ const tot=(n.deep||0)+(n.rem||0)+(n.light||0)+(n.awake||0),bar=n.deep!=null&&tot>0?(()=>{const p=v=>Math.round((v||0)/tot*100),seg=(v,c,l)=>v?`<span title="${l} ${v}%" style="width:${v}%;background:${c}"></span>`:'';
+  return `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px" aria-hidden="true">${seg(p(n.deep),'#5cb6a8','Deep')}${seg(p(n.rem),'#9a8be0','REM')}${seg(p(n.light),'#c9c2a8','Light')}${seg(p(n.awake),'#e2725b','Awake')}</div><p class="small" style="margin:0 0 8px">Deep ${p(n.deep)}% · REM ${p(n.rem)}% · Light ${p(n.light)}%${n.awake!=null?` · Awake ${p(n.awake)}%`:''} <span class="muted">(${esc(n.src==='hc'?(n.origin||'Health Connect'):'Sleep Cycle')}'s estimate)</span></p>`})():'';
+ return `<p class="small muted" style="margin:0 0 4px">Imported from ${esc(n.src==='hc'?(n.origin||'Health Connect'):'Sleep Cycle')}${b.length?': '+esc(b.join(' · ')):''}</p>${bar}`}
 let remSent='';
 let remXSent='',loggedSent='';
 function syncNative(m){if(!NAT)return;const r=S.settings.rem||{on:false,lead:30};const c=((m.bedTarget+12)%24+24)%24,h=Math.floor(c),mi=Math.round((c-h)*60)%60;const key=[r.on,h,mi,r.lead].join();
@@ -377,9 +439,10 @@ function syncNative(m){if(!NAT)return;const r=S.settings.rem||{on:false,lead:30}
  {const lc=((timing(m).light.get[0]+.1+12)%24+24)%24,lh=Math.floor(lc),lm=Math.round((lc-lh)*60)%60,lk=[!!S.settings.lightOn,lh,lm].join();if(lk!==lightSent){lightSent=lk;try{window.Android.setLightReminder(!!S.settings.lightOn,lh,lm)}catch(e){}}}
  const wt='Bed '+fmtN(m.bedTarget),ws=`Wake ${fmtN(m.wake)}`+(m.debtN?` · debt ${fmtD(m.debt)}`:'');if(wt+ws!==widSent){widSent=wt+ws;try{window.Android.setWidget(wt,ws)}catch(e){}}}
 let widSent='',lightSent='';
-function drawPhone(m){if(!NAT)return;let hc=false;try{hc=window.Android.hcAvailable()}catch(e){}$('#hcCard').classList.toggle('hide',!hc);$('#hcWrite').checked=!!S.settings.hcWrite;$('#phoneCard').classList.remove('hide');const r=S.settings.rem||{on:false,lead:30};$('#remOn').checked=!!r.on;$('#remLead').value=String(r.lead||30);
+function drawPhone(m){if(!NAT)return;let hc=false;try{hc=window.Android.hcAvailable()}catch(e){}$('#hcCard').classList.toggle('hide',!hc);$('#hcWrite').checked=!!S.settings.hcWrite;$('#hcAuto').checked=!!S.settings.hcAuto;$('#hcAuto').closest('label').classList.toggle('hide',!window.Android.hcSync);$('#phoneCard').classList.remove('hide');const r=S.settings.rem||{on:false,lead:30};$('#remOn').checked=!!r.on;$('#remLead').value=String(r.lead||30);
  $('#lightOn').checked=!!S.settings.lightOn;$('#lightNote').textContent=S.settings.lightOn?`A reminder at ${fmtN(timing(m).light.get[0]+.1)} to get outside or sit by a bright window.`:'A nudge to get daylight at the time that best sets your body clock.';
  $('#remNote').textContent=r.on?`You'll get a nudge at ${fmtN(m.bedTarget-(r.lead||30)/60)}, ${r.lead||30} min before tonight's ${fmtN(m.bedTarget)} bedtime. It follows the plan as it adapts.${(()=>{const d=[0,1,2,3,4,5,6].filter(d=>!shiftOn()&&bySig('w'+d,m.N,N=>dowPattern(N,d)));return d.length?` On ${d.map(x=>DOW_LONG[x]).join(' and ')} evenings it comes 30 min earlier, because those nights are usually harder.`:''})()}`:'A gentle notification before your target bedtime, so wind-down actually starts.';
+ {const can=!!window.Android.setListen;$('#sndSet').classList.toggle('hide',!can);if(can){const n=S.nights.filter(x=>x.snd&&x.snd.clips&&x.snd.clips.length).reduce((t,x)=>t+x.snd.clips.length,0);$('#sndNote').textContent=(S.settings.listen?'Listening is on for tracked nights. ':'Listening is off; turn it on when you start tracking. ')+`Recordings are kept on this phone for the latest 14 tracked nights${n?` (${n} saved)`:''}.`}}
  let ok=true;try{ok=window.Android.canExactAlarms()}catch(e){}
  $('#permNote').innerHTML=ok?'':'<span style="color:var(--dawn)">Alarms need the "Alarms & reminders" permission.</span> <button class="btn" id="permBtn" style="margin-top:6px">Allow</button>'}
 
@@ -400,6 +463,9 @@ function parseSleepCycle(text){
  const num=v=>{const x=parseFloat(String(v||'').replace(/[%,\s]/g,''));return isFinite(x)?x:NaN};
  const dur=v=>{v=String(v||'').trim();const m=v.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);if(m)return +m[1]*60+ +m[2];const x=num(v);return isFinite(x)?(x>1000?x/60:x):NaN};
  const iHR=col(/heart ?rate/),iSteps=col(/steps|activity/),iSnore=col(/snore time|snoring time|time snoring/),iDidSnore=col(/did snore/),iReg=col(/regularity/),iMph=col(/movements per hour/),iTib=col(/time in bed/),iCity=col(/^city/),iTemp=col(/temperature/);
+ const iAwk=col(/^awake/),iDream=col(/^dream|^rem\b/),iLight=col(/^light/),iDeep=col(/^deep/);
+ // Units come from the header when given ("Snore time (seconds)"); otherwise large numbers are taken as seconds.
+ const toMin=(i,v)=>{if(!isFinite(v))return NaN;const h=HD[i]||'';return /second|\(s\)|\bsec\b/.test(h)?v/60:/minute|\(min\)/.test(h)?v:v>1000?v/60:v};
  const iBefore=col(/before sleep|fell asleep after|sleep latency/),iMood=col(/^wake ?up$|wake-?up mood|^mood/),iNotes=col(/notes/),iAlarm=col(/alarm mode|alarm/),iWin=col(/window start/),iQ=col(/sleep quality/),iAsleep=col(/time asleep/);
  const rows=lines.slice(1).map(l=>csvLine(l,d));
  // date order: D/M vs M/D for slash dates (default day-first)
@@ -411,15 +477,19 @@ function parseSleepCycle(text){
  const out=[],naps=new Set();let bad=0,guess=iAlarm<0&&iWin<0,moods=0;
  for(const r of rows){const bed=when(r[iS]),wake=when(r[iE]);if(!isFinite(bed)||!isFinite(wake)||wake<=bed||(wake-bed)/H>20){bad++;continue}
   if((wake-bed)/H<3){naps.add(ymd(new Date(wake)));continue}
-  let lat=15;if(iBefore>=0){const v=parseFloat(r[iBefore]);if(isFinite(v))lat=v>180?Math.round(v/60):Math.round(v)}else if(iAsleep>=0){const v=parseFloat(r[iAsleep]);if(isFinite(v)&&v>600){const tib=(wake-bed)/6e4;lat=clamp(Math.round(tib-v/60),0,120)}}
+  let lat=15;if(iBefore>=0){const v=toMin(iBefore,parseFloat(r[iBefore]));if(isFinite(v))lat=Math.round(v>180&&!/second|minute/.test(HD[iBefore])?v/60:v)}else if(iAsleep>=0){const v=toMin(iAsleep,num(r[iAsleep]));if(isFinite(v)&&v>10){const tib=(wake-bed)/6e4;lat=clamp(Math.round(tib-v),0,120)}}
   lat=clamp(lat,0,180);
   let alarm;if(iAlarm>=0)alarm=!/no alarm|off|none|^$/i.test(r[iAlarm]||'');else if(iWin>=0)alarm=!!(r[iWin]||'').trim();else{const dw=new Date(wake).getDay();alarm=dw>=1&&dw<=5}
   const tags=[];if(iNotes>=0)(r[iNotes]||'').split(/[:|,]/).map(x=>x.trim()).filter(Boolean).forEach(nt=>{const hit=TAGMAP.find(([re])=>re.test(nt));const t=hit?hit[1]:nt.slice(0,40);if(!tags.includes(t))tags.push(t)});
   const md=iMood>=0?mood(r[iMood]):null;if(md)moods++;
   const ex={};const put=(k,i,f,lo,hi)=>{if(i<0)return;const v=f(r[i]);if(isFinite(v)&&v>=lo&&v<=hi)ex[k]=Math.round(v)};
   put('scq',iQ,num,0,100);put('reg',iReg,num,0,100);put('hr',iHR,num,25,200);put('steps',iSteps,num,0,200000);put('mph',iMph,num,0,1000);put('temp',iTemp,num,-60,60);
-  if(iAsleep>=0){const v=num(r[iAsleep]);if(isFinite(v)&&v>0)ex.asleep=Math.round(v>1000?v/60:v)}
-  if(iSnore>=0){const v=dur(r[iSnore]);if(isFinite(v))ex.snore=Math.round(v>600?v/60:v)}else if(iDidSnore>=0&&/true|yes|1/i.test(r[iDidSnore]||''))ex.snore=1;
+  if(iAsleep>=0){const v=toMin(iAsleep,num(r[iAsleep]));if(isFinite(v)&&v>0)ex.asleep=Math.round(v)}
+  if(iSnore>=0){const raw=String(r[iSnore]||'').trim(),v=/:/.test(raw)?dur(raw):toMin(iSnore,num(raw));if(isFinite(v)&&v>=0)ex.snore=Math.round(v)}else if(iDidSnore>=0&&/true|yes|1/i.test(r[iDidSnore]||''))ex.snore=1;
+  // Sleep Cycle's own stage estimate (newer exports), stored like Health Connect's: minutes of deep, REM/dream, light, awake.
+  [['deep',iDeep],['rem',iDream],['light',iLight],['awake',iAwk]].forEach(([k,i])=>{if(i<0)return;const v=toMin(i,num(r[i]));if(isFinite(v)&&v>=0&&v<1200)ex[k]=Math.round(v)});
+  // Snore time feeds the snoring insights like a listened night (no clips or band).
+  if(iSnore>=0&&ex.snore!=null)ex.snd={snore:ex.snore,sn:[],talk:0,cough:0,noise:0,clips:[],dir:'',src:'sc'};
   if(iCity>=0&&r[iCity])ex.city=String(r[iCity]).slice(0,40);
   out.push(Object.assign({id:'sc'+wake.toString(36),bed,wake,lat,ups:0,alarm,mood:md,energy:null,tags,note:'',src:'sleepcycle'},ex))}
  // keep the longest session per morning; short sessions (under 3h) become a "Nap" note on that day's night
@@ -427,7 +497,7 @@ function parseSleepCycle(text){
  const kept=Object.values(byDay);kept.forEach(x=>{const prev=ymd(new Date(x.bed));if(naps.has(prev)&&!x.tags.includes('Nap'))x.tags.push('Nap')});
  out.length=0;out.push(...kept);
  if(!out.length)return {error:"Couldn't read any nights from that file."};
- return {nights:out.sort((a,b)=>a.wake-b.wake),bad,guess,moods,naps:naps.size,extras:['scq','hr','steps','snore','asleep'].filter(k=>out.some(x=>x[k]!=null))}}
+ return {nights:out.sort((a,b)=>a.wake-b.wake),bad,guess,moods,naps:naps.size,extras:['scq','hr','steps','snore','asleep','deep'].filter(k=>out.some(x=>x[k]!=null))}}
 function startImport(text){const r=parseSleepCycle(text);if(r.error){$('#scNote').textContent=r.error;toast(r.error);return}reviewImport(r,'Sleep Cycle','#scNote')}
 function reviewImport(r,label,noteSel){
  const have=new Set(S.sample?[]:S.nights.map(x=>ymd(new Date(x.wake))));const fresh=r.nights.filter(x=>!have.has(ymd(new Date(x.wake))));const dupes=r.nights.length-fresh.length;
@@ -436,6 +506,28 @@ function reviewImport(r,label,noteSel){
  const body=`${fd(f)} to ${fd(t)}${yrs>=1?` (${yrs.toFixed(1)} years)`:''}.`+(r.extras.length?` Also bringing in ${r.extras.map(k=>XN[k]).join(', ')}.`:'')+(r.naps?` ${r.naps} naps were added as notes.`:'')+(dupes?` ${dupes} night${dupes>1?'s':''} you already have here will stay as they are.`:'')+(label!=='Sleep Cycle'?(r.sources?` From ${r.sources}.`:''):r.moods?` Wake-up moods from ${r.moods} nights count as your morning ratings.`:' This file has no wake-up moods, so rate a few mornings here to learn your sleep need.')+(r.note||'')+(r.guess?' The data doesn\'t say when you used an alarm, so weekdays are treated as alarm nights.':'')+(r.bad?` ${r.bad} unreadable row${r.bad>1?'s were':' was'} skipped.`:'');
  if(!fresh.length){toast('Nothing new: you already have all of these nights');$(noteSel).textContent='All of those nights are already here.';return}
  ask(`Import ${fresh.length} night${fresh.length>1?'s':''} from ${label}?`,body,()=>{if(S.sample){S.nights=[];S.checks=[];S.sample=false}const before=build().stage;S.nights=S.nights.concat(fresh);save();const after=M.stage;$('#scPaste').classList.add('hide');$(noteSel).textContent=`Imported ${fresh.length} nights. Everything has been recalculated.`;toast(after>before?`Imported ${fresh.length} nights. Your model grew to ${STAGES[after][0]}!`:`Imported ${fresh.length} nights`);show('tonight')})}
+
+/* ---------- printable report (sleep diary + summary) ---------- */
+function reportHTML(m,days){const now=Date.now(),from=now-days*D,N=m.N.filter(x=>x.wake>from&&x.wake<=now),Q=qualities(m),avg=f=>{const a=N.map(f).filter(v=>v!=null&&isFinite(v));return a.length?mean(a):null};
+ const sdH=f=>{const a=N.map(f);return a.length>2?sd(a):null},clk=h=>h==null?'–':fmtN(h),cell=v=>v==null||v===''?'–':esc(String(v));
+ const bedA=avg(x=>x.bedH),wakeA=avg(x=>x.wakeH),sr=sri(m.N,now,Math.min(days,30),5),snd=N.filter(x=>x.snd),tags={};N.forEach(x=>(x.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));
+ const se=avg(x=>x.tib>0?Math.min(1,x.dur/x.tib)*100:null),ql=avg(x=>Q.has(x.id)?Q.get(x.id).s:null),rated=N.filter(x=>x.q!=null);
+ const kv=(k,v)=>v==null?'':`<div>${esc(k)}<b>${v}</b></div>`;
+ const sum=[kv('Nights logged',`${N.length} of ${days}`),kv('Average sleep',avg(x=>x.dur)!=null?fmtD(avg(x=>x.dur)):null),kv('Time in bed',avg(x=>x.tib)!=null?fmtD(avg(x=>x.tib)):null),kv('Sleep efficiency',se!=null?Math.round(se)+'%':null),
+  kv('Time to fall asleep',avg(x=>x.lat)!=null?Math.round(avg(x=>x.lat))+' min':null),kv('Wakings a night',avg(x=>x.ups)!=null?avg(x=>x.ups).toFixed(1):null),kv('Usual bedtime',bedA!=null?`${clk(bedA)} (± ${Math.round((sdH(x=>x.bedH)||0)*60)} min)`:null),
+  kv('Usual wake time',wakeA!=null?`${clk(wakeA)} (± ${Math.round((sdH(x=>x.wakeH)||0)*60)} min)`:null),kv('Regularity',sr?`${sr.v}/100`:null),kv('Sleep quality',ql!=null?Math.round(ql)+'%':null),kv('Morning rating',rated.length?`${mean(rated.map(x=>x.q)).toFixed(1)} / 5 (${rated.length} rated)`:null),
+  kv('Estimated sleep need',m.needSrc==='learned'?`${fmtD(m.need)} (± ${m.needErr} min)`:null),kv('Natural mid-sleep',m.msfsc!=null?fmtN(m.msfsc):null),kv('Weekday vs free-day shift',m.sjl!=null?fmtD(Math.abs(m.sjl)):null),
+  kv('Snoring',snd.length?`${Math.round(mean(snd.map(x=>x.snd.snore)))} min a night (${snd.length} nights)`:null),kv('Naps',tags.Nap?`${tags.Nap}`:null),(()=>{const p=sleeperProfile(m,Math.max(30,Math.min(days,90)));const ar=apneaResult(m);return (ar.score!=null?kv('Sleep apnoea screen (STOP-Bang)',`${ar.score}/8 · ${ar.level==='low'?'low likelihood':'worth discussing'}`):'')+(p.learning?'':kv('Sleeper profile',`${PHENO[p.kind][0]}${p.ch?` · ${p.ch[1]} (MCTQ)`:''} · sleep health ${p.score}/${p.max} (Ru-SATED)`))})()].join('');
+ const notable=Object.entries(tags).filter(([t])=>t!=='Nap').sort((a,b)=>b[1]-a[1]).slice(0,8).map(([t,n])=>`${esc(t)} ${n}`).join(' · ');
+ const rows=[...N].reverse().map(x=>`<tr><td>${esc(fmtDate(x.wake,{weekday:'short',day:'numeric',month:'short'}))}</td><td>${clk(x.bedH)}</td><td>${x.lat!=null?Math.round(x.lat):'–'}</td><td>${cell(x.ups)}</td><td>${clk(x.wakeH)}</td><td>${fmtD(x.dur)}</td><td>${Q.has(x.id)?Q.get(x.id).s+'%':'–'}</td><td>${x.q!=null?x.q.toFixed(x.q%1?1:0):'–'}</td><td>${x.snd?Math.round(x.snd.snore):'–'}</td><td>${esc((x.tags||[]).join(', '))}${x.note?` <i>${esc(x.note.slice(0,60))}</i>`:''}</td></tr>`).join('');
+ return `<div class="noprint"><button class="btn pri" id="repPrint">${NAT?'Print or save as PDF':'Print or save as PDF'}</button><button class="btn" id="repClose">Close</button></div>
+ <h1>Sleep report</h1><div>${esc(fmtDate(from,{day:'numeric',month:'short',year:'numeric'}))} – ${esc(fmtDate(now,{day:'numeric',month:'short',year:'numeric'}))} · made with Nightwise on ${esc(fmtDate(now,{day:'numeric',month:'short',year:'numeric'}))}</div>
+ <h2>Summary</h2><div class="rg">${sum}</div>${notable?`<p style="margin:8px 0 0"><b>Notes on nights:</b> ${notable}</p>`:''}
+ <h2>Sleep diary</h2>${N.length?`<table><thead><tr><th>Morning of</th><th>Bed</th><th>Min to sleep</th><th>Wakings</th><th>Wake</th><th>Slept</th><th>Quality</th><th>Rating</th><th>Snore min</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`:'<p>No nights in this period.</p>'}
+ <p style="margin:12px 0 0;color:#555;font-size:11px">Times are self-reported or estimated from the phone's motion sensor and microphone; they are not a medical sleep study. Ratings are the person's own 1–5 morning ratings. Sleep quality is Nightwise's score (duration for their need 40%, continuity 25%, timing 20%, regularity 15%).</p>`}
+function openReport(days){const el=$('#report');el.innerHTML=reportHTML(M,days);el.classList.remove('hide');el.scrollTop=0;
+ $('#repClose').onclick=()=>{el.classList.add('hide');el.innerHTML=''};
+ $('#repPrint').onclick=()=>{if(NAT&&window.Android.printPage){try{window.Android.printPage('Nightwise sleep report')}catch(e){toast('Printing is not available')}}else window.print()}}
 
 /* ---------- Health Connect (Android app) ---------- */
 const APPS={'com.sec.android.app.shealth':'Samsung Health','com.google.android.apps.fitness':'Google Fit','com.fitbit.FitbitMobile':'Fitbit','com.urbandroid.sleep':'Sleep as Android','com.northcube.sleepcycle':'Sleep Cycle','com.ouraring.oura':'Oura','com.garmin.android.apps.connectmobile':'Garmin Connect','com.withings.wiscale2':'Withings','com.google.android.apps.healthdata':'Health Connect','com.whoop.android':'WHOOP','com.xiaomi.wearable':'Mi Fitness','com.huawei.health':'Huawei Health','com.google.android.apps.wearables.maestro.companion':'Pixel Watch'};
@@ -460,6 +552,18 @@ window.nwHealthResult=js=>{let d;try{d=JSON.parse(js)}catch(e){d={ok:false,error
  const r=parseHealth(d.sessions);if(r.error){$('#hcNote').textContent=r.error;return}
  if(!d.history)r.note=' Health Connect only shared the last 30 days. Allow "access past data" in Health Connect settings to bring in older nights.';
  $('#hcNote').textContent='';reviewImport(r,'Health Connect','#hcNote')};
+// Automatic sync: new nights from the last 2 weeks are added quietly (same rules as an import: a day you already have is kept).
+window.nwHealthSync=js=>{let d;try{d=JSON.parse(js)}catch(e){return}if(!d||!d.ok)return;const r=parseHealth(d.sessions);if(r.error||!r.nights)return;
+ const have=new Set(S.sample?[]:S.nights.map(x=>ymd(new Date(x.wake)))),fresh=r.nights.filter(x=>!have.has(ymd(new Date(x.wake)))&&x.wake<Date.now());if(!fresh.length)return;
+ if(S.sample){S.nights=[];S.checks=[];S.sample=false}S.nights=S.nights.concat(fresh);save();refresh();toast(`Added ${fresh.length} night${fresh.length>1?'s':''} from ${r.sources.replace(/ \(\d+\)/g,'')}`)};
+function hcAutoSync(){if(!NAT||!S.settings.hcAuto||!window.Android.hcSync)return;const now=Date.now();if(now-(hcSyncAt||0)<30*6e4)return;hcSyncAt=now;try{window.Android.hcSync(14)}catch(e){}}
+let hcSyncAt=0;setTimeout(()=>{try{hcAutoSync()}catch(e){}},1500);
+// Sleep stages to save with a tracked night: still → deep, some movement → light, 10+ min restless → awake, before falling asleep → awake.
+function hcStages(n){if(!n||!n.mv||!n.mv.v||!n.mv.v.length)return [];const mv=n.mv,st=(mv.step||5)*6e4,on=n.bed+(n.lat||0)*6e4,raw=[];
+ if(on>n.bed+6e4)raw.push([n.bed,on,1]);
+ mv.v.forEach((v,i)=>{if(mv.gap&&mv.gap[i])return;const a=Math.max(mv.t0+i*st,on),b=Math.min(mv.t0+(i+1)*st,n.wake);if(b<=a)return;
+  const aw=v>55&&((mv.v[i-1]||0)>55||(mv.v[i+1]||0)>55);raw.push([a,b,aw?1:v>20?4:5])});
+ const out=[];raw.forEach(s=>{const l=out[out.length-1];if(l&&l[2]===s[2]&&l[1]===s[0])l[1]=s[1];else out.push(s.slice())});return out}
 window.nwHealthPerm=js=>{let ok=false;try{ok=JSON.parse(js).write}catch(e){}if(!ok){S.settings.hcWrite=false;$('#hcWrite').checked=false;save();toast('Health Connect permission not given')}};
 
 /* ---------- daily timing coach ---------- */
@@ -522,7 +626,7 @@ function planTable(rows,head){return `<p style="margin:0 0 10px">${esc(head)}</p
 const fmtUntil=ms=>{const h=ms/H;return h>=48?`${Math.floor(h/24)} days ${Math.round(h%24)}h`:fmtD(h)};
 const DAYN=['S','M','T','W','T','F','S'],DAYL=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const alarms=()=>(S.alarms=S.alarms||[]);
-function alarmTime(a,m){if(a.follow&&m){const w=S.settings.fixedWake?m.wake:m.bodyWake,c=((w+12)%24+24)%24;return [Math.floor(c),Math.round((c-Math.floor(c))*60)%60]}return [a.h,a.m]}
+function alarmTime(a,m){if(a.follow&&m){const w=['fixed','shift'].includes(m.wakeSrc)?m.wake:m.bodyWake,c=((w+12)%24+24)%24;return [Math.floor(c),Math.round((c-Math.floor(c))*60)%60]}return [a.h,a.m]}
 function nextOcc(a,from,m){if(!a.on)return null;if(a.skip&&a.skip>=from)from=a.skip+6e4;const [h,mi]=alarmTime(a,m);const d=new Date(from);d.setSeconds(0,0);d.setHours(h,mi);let i=0;
  while((d.getTime()<=from||(a.days&&a.days.length&&!a.days.includes(d.getDay())))&&i<9){d.setDate(d.getDate()+1);d.setHours(h,mi);i++}return i<9?d.getTime():null}
 function nextAlarm(m,from){let best=null;alarms().forEach(a=>{const t=nextOcc(a,from||Date.now(),m);if(t&&(!best||t<best.t))best={a,t}});return best}
@@ -547,7 +651,7 @@ function openAlarm(i,follow){const m=M,a=i!=null?alarms()[i]:{h:Math.floor(((m.w
  $('#aLabel').value=a.label||'';$('#aWin').value=String(a.win||0);$('#aSnooze').value=String(a.snooze!=null?a.snooze:9);$('#aSnzMax').value=String(a.snzMax||0);$('#aMore').open=aEdit!=null&&!!(a.follow||a.snzMax||a.vib===false||a.check);$('#aChal').value=a.chal||'none';$('#aSound').value=a.sound||'gentle';$('#aVib').checked=a.vib!==false;$('#aCheck').checked=!!a.check;aSound={uri:a.soundUri||'',name:a.soundName||''};$('#aSoundRow').classList.toggle('hide',!NAT);$('#aSoundName').textContent=aSound.name||'Default alarm sound';
  $('#aTitle').textContent=i!=null?'Edit alarm':'New alarm';$('#aDel').classList.toggle('hide',i==null);drawDays();alarmNote();$('#alarmDlg').showModal()}
 function drawDays(){$('#aDays').innerHTML=DAYN.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${aDays.has(i)}" aria-label="${DAYL[i]}" style="min-width:44px">${d}</button>`).join('')}
-function alarmNote(){$('#aNote').textContent=$('#aFollow').checked?`Rings at your body clock's ideal wake time, now ${fmtN(S.settings.fixedWake?M.wake:M.bodyWake)}. It moves as Nightwise learns your rhythm and as your bedtime shifts.`:(+$('#aWin').value?'With sleep tracking on, it can ring up to that much early, at a moment of light sleep.':'')}
+function alarmNote(){$('#aNote').textContent=$('#aFollow').checked?`Rings at your body clock's ideal wake time, now ${fmtN(['fixed','shift'].includes(M.wakeSrc)?M.wake:M.bodyWake)}. It moves as Nightwise learns your rhythm and as your bedtime shifts.`:(+$('#aWin').value?'With sleep tracking on, it can ring up to that much early, at a moment of light sleep.':'')}
 function saveAlarms(){S.alarms=alarms();save()}
 let alSent='';
 function syncAlarms(m){if(!NAT)return;const out=alarms().map((a,i)=>{const [h,mi]=alarmTime(a,m);return {id:a.id,h,m:mi,days:a.days||[],label:a.label||'Alarm',on:!!a.on,win:a.win||0,snooze:a.snooze!=null?a.snooze:9,snzMax:a.snzMax||0,chal:a.chal||'none',gentle:a.sound!=='loud',vib:a.vib!==false,check:!!a.check,sound:a.soundUri||'',skip:a.skip||0}});
@@ -565,10 +669,14 @@ function noiseBuffer(ctx,kind){const len=ctx.sampleRate*4,buf=ctx.createBuffer(2
   // smooth the loop seam
   for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[len-2000+i]*(1-k)}}
  return buf}
-function sndStart(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){toast('Sound is not supported here');return}
+// On the Android app the sound plays natively, so it keeps going with the screen off and pauses sleep listening meanwhile.
+const natSnd=()=>NAT&&!!window.Android.playSleepSound;
+function sndStart(kind){if(natSnd()){const mins=+$('#sndTimer').value;try{window.Android.playSleepSound(kind,+$('#sndVol').value,mins)}catch(e){}sndType=kind;sndEnd=mins?Date.now()+mins*6e4:0;drawSound();setTimeout(drawSound,800);return}
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){toast('Sound is not supported here');return}
  if(AC.state==='suspended')AC.resume();sndStopNow(true);
  const out=AC.createGain();out.gain.value=0;out.connect(AC.destination);const src=AC.createBufferSource();src.buffer=noiseBuffer(AC,kind==='white'?'white':kind==='brown'||kind==='ocean'?'brown':'pink');src.loop=true;
  let chain=src;const extra=[];
+ if(kind==='fan'){const l1=AC.createBiquadFilter();l1.type='lowpass';l1.frequency.value=450;const l2=AC.createBiquadFilter();l2.type='lowpass';l2.frequency.value=450;src.connect(l1);l1.connect(l2);const g2=AC.createGain();g2.gain.value=2.2;l2.connect(g2);const hum=AC.createOscillator();hum.frequency.value=98;const hg=AC.createGain();hg.gain.value=.02;hum.connect(hg);hg.connect(g2);hum.start();extra.push(hum);chain=g2}
  if(kind==='rain'){const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;src.connect(hp);chain=hp}
  if(kind==='ocean'){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;src.connect(lp);const swell=AC.createGain();swell.gain.value=.6;lp.connect(swell);const lfo=AC.createOscillator();lfo.frequency.value=.09;const depth=AC.createGain();depth.gain.value=.4;lfo.connect(depth);depth.connect(swell.gain);lfo.start();extra.push(lfo);chain=swell}
  chain.connect(out);src.start();
@@ -576,8 +684,9 @@ function sndStart(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioC
  sndNodes={src,out,extra};sndType=kind;const mins=+$('#sndTimer').value;clearTimeout(sndTimerId);sndEnd=mins?Date.now()+mins*6e4:0;
  if(mins){const fade=Math.min(5,mins/3);out.gain.setValueAtTime(vol*.9,AC.currentTime+Math.max(5,(mins-fade)*60));out.gain.linearRampToValueAtTime(0,AC.currentTime+mins*60);sndTimerId=setTimeout(()=>sndStopNow(),mins*6e4+500)}
  drawSound()}
-function sndStopNow(quiet){clearTimeout(sndTimerId);if(sndNodes){const n=sndNodes;try{n.out.gain.cancelScheduledValues(AC.currentTime);n.out.gain.setValueAtTime(n.out.gain.value,AC.currentTime);n.out.gain.linearRampToValueAtTime(0,AC.currentTime+(quiet?.2:1.5))}catch(e){}setTimeout(()=>{try{n.src.stop();n.extra.forEach(x=>x.stop());n.out.disconnect()}catch(e){}},quiet?300:1700)}sndNodes=null;sndType=null;drawSound()}
-function drawSound(){document.querySelectorAll('#sndTypes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sndType));$('#sndStop').classList.toggle('hide',!sndType);
+function sndStopNow(quiet){if(natSnd()&&!quiet){try{window.Android.stopSleepSound()}catch(e){}sndType=null;sndEnd=0;drawSound();setTimeout(drawSound,1800);return}if(natSnd())return;clearTimeout(sndTimerId);if(sndNodes){const n=sndNodes;try{n.out.gain.cancelScheduledValues(AC.currentTime);n.out.gain.setValueAtTime(n.out.gain.value,AC.currentTime);n.out.gain.linearRampToValueAtTime(0,AC.currentTime+(quiet?.2:1.5))}catch(e){}setTimeout(()=>{try{n.src.stop();n.extra.forEach(x=>x.stop());n.out.disconnect()}catch(e){}},quiet?300:1700)}sndNodes=null;sndType=null;drawSound()}
+function drawSound(){if(natSnd()){try{const st=JSON.parse(window.Android.sleepSoundState());sndType=st.kind||null;sndEnd=+st.until||0}catch(e){}}
+ document.querySelectorAll('#sndTypes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sndType));$('#sndStop').classList.toggle('hide',!sndType);
  $('#sndState').textContent=sndType?(sndEnd?`fades out ${fmtC(locH(sndEnd))}`:'playing'):'off';$('#sndState').classList.toggle('learned',!!sndType)}
 
 /* ---------- sleep vs need over time ---------- */
@@ -608,18 +717,19 @@ const INTRO=[()=>`<h2 id="introT">Welcome to Nightwise</h2><p>Nightwise learns y
   return `<h2 id="introT">Alarms you can trust</h2><p>Nightwise is also your alarm clock: repeat days, smart wake windows, sunrise screen, and ways to make sure you’re really up.</p>${NAT?`<div>${items.map(([k,t,d])=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1 1 180px"><b>${t}</b><br><span class="small muted">${d}</span></span>${r[k]===false?`<button class="btn" data-fix="${k}">Allow</button>`:'<span class="tag learned">OK</span>'}</div>`).join('')}</div>`:'<p class="small muted">Alarms ring from the Android app.</p>'}`},
  ()=>`<h2 id="introT">Bring your history</h2><p>Start with what you already have, so the model is useful straight away.</p><div class="grid" style="gap:8px"><button class="btn" data-go="sc">Import from Sleep Cycle</button>${NAT&&window.Android.hcAvailable&&window.Android.hcAvailable()?'<button class="btn" data-go="hc">Import from Health Connect</button>':''}<button class="btn" data-go="quiz">Answer 4 quick questions</button><button class="btn ghost" data-go="sample">Just show me sample data</button></div>`];
 function drawIntro(){$('#introBody').innerHTML=INTRO[introI]();$('#introStep').textContent=`${introI+1} of ${INTRO.length}`;$('#introNext').textContent=introI===INTRO.length-1?'Start':'Next'}
-function endIntro(){S.settings.onboarded=true;save();$('#introDlg').close()}
+// A new user has nothing to catch up on, so 'What's new' starts from the version they began with.
+function endIntro(){S.settings.onboarded=true;S.settings.seenVersion=APP_VERSION;save();$('#introDlg').close()}
 
 function cleanSettings(x){x=x&&typeof x==='object'?x:{};const o={fixedWake:typeof x.fixedWake==='string'&&/^\d{2}:\d{2}$/.test(x.fixedWake)?x.fixedWake:''};
- ['onboarded','lightOn','hcWrite','smart'].forEach(k=>{if(typeof x[k]==='boolean')o[k]=x[k]});if(Array.isArray(x.trips))o.trips=x.trips.filter(t=>t&&isFinite(t.since)&&isFinite(t.until)).slice(-20).map(t=>({since:+t.since,until:+t.until,hrs:+t.hrs||0}));if(x.travel&&isFinite(x.travel.until)&&isFinite(x.travel.hrs))o.travel={hrs:clamp(Math.round(+x.travel.hrs),-12,14),since:+x.travel.since||0,until:+x.travel.until};if(typeof x.seenVersion==='string')o.seenVersion=x.seenVersion.slice(0,10);if(typeof x.recapSeen==='string'&&/^\d{4}-\d{2}$/.test(x.recapSeen))o.recapSeen=x.recapSeen;if([0,15,30,45].includes(x.win))o.win=x.win;
+ ['onboarded','lightOn','hcWrite','hcAuto','commitSeen','smart','listen','keepClips','nudge'].forEach(k=>{if(typeof x[k]==='boolean')o[k]=x[k]});if(Array.isArray(x.trips))o.trips=x.trips.filter(t=>t&&isFinite(t.since)&&isFinite(t.until)).slice(-20).map(t=>({since:+t.since,until:+t.until,hrs:+t.hrs||0}));if(x.travel&&isFinite(x.travel.until)&&isFinite(x.travel.hrs))o.travel={hrs:clamp(Math.round(+x.travel.hrs),-12,14),since:+x.travel.since||0,until:+x.travel.until};if(x.fixedDays==='work')o.fixedDays='work';if(x.stopbang&&typeof x.stopbang==='object'&&isFinite(x.stopbang.t)){const a={},sa=x.stopbang.a||{};'stopbang'.split('').forEach(k=>{if(typeof sa[k]==='boolean')a[k]=sa[k]});o.stopbang={t:+x.stopbang.t,a}}if(x.commit&&Array.isArray(x.commit.w)&&Array.isArray(x.commit.e)){const ok=v=>typeof v==='string'&&/^\d{2}:\d{2}$/.test(v)?v:'';o.commit={w:[0,1,2,3,4,5,6].map(i=>ok(x.commit.w[i])),e:[0,1,2,3,4,5,6].map(i=>ok(x.commit.e[i]))}}if(typeof x.seenVersion==='string')o.seenVersion=x.seenVersion.slice(0,10);if(typeof x.recapSeen==='string'&&/^\d{4}-\d{2}$/.test(x.recapSeen))o.recapSeen=x.recapSeen;if([0,15,30,45].includes(x.win))o.win=x.win;
  if(x.rem&&typeof x.rem==='object')o.rem={on:!!x.rem.on,lead:[15,30,60].includes(x.rem.lead)?x.rem.lead:30};
  if(Array.isArray(x.routine))o.routine=x.routine.filter(v=>typeof v==='string').slice(0,10).map(v=>v.slice(0,60));
  if(x.shift&&typeof x.shift==='object'){const d={},t={};Object.entries(x.shift.days||{}).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&['D','E','N'].includes(v))d[k]=v});
   Object.entries(x.shift.times||{}).forEach(([k,v])=>{if(['D','E','N'].includes(k)&&v&&typeof v==='object'){t[k]={};['s','e'].forEach(z=>{if(/^\d{2}:\d{2}$/.test(v[z]||''))t[k][z]=v[z]})}});o.shift={on:!!x.shift.on,days:d,times:t}}
  return o}
 /* ---------- what's new ---------- */
-const APP_VERSION='0.31';
-const NEWS=['Your personal best bedtime, learned from your best-rated days, now fine-tunes the plan (Rhythm)','Simpler alarm editor: the everyday settings up front, the rest under More options','A clearer Rhythm tab: your key estimates first, occasional tools folded under Tools','A tidier Tonight: the most urgent cards first, the rest under “More for today”','A “Log last night?” reminder after your alarm, and see how complete your last two weeks are, and the one step that most improves accuracy (Rhythm → How accurate is this?)','Quick log: one tap in the morning to log last night','Nights marked Unwell or Stressed no longer skew your learned sleep need','Nights logged abroad are shown and edited in their own time zone','Travel-proof: nights keep their own time zone, and trip nights don’t skew your body-clock estimate','Travel: Nightwise notices a new time zone and offers a jet-lag plan','On a weekday that’s usually hard, your bedtime reminder comes 30 minutes earlier and says why','Weekday patterns: if one night of the week is reliably harder, Tonight tells you on that day','A monthly recap on Tonight: what changed last month and what Nightwise has learned','Experiments now suggest what to try next, based on your own nights','Experiments in Journal: try one change for 1–2 weeks and see if it helped','Sleep regularity score on Rhythm: how alike each day’s sleep is to the day before','Seasons insight: once you have a year of nights, see how summer and winter change your sleep','Faster: only the tab you are looking at redraws','A full alarm clock: repeat days, smart wake windows, a sunrise screen, wake-up challenges and a reliability checklist','Imports from Sleep Cycle (CSV, Excel, zip, JSON) and Health Connect','Shift-work mode with a plan for each shift','Tonight’s timing: caffeine cut-off, light windows, nap and wind-down routine','Accuracy labels tested on simulated sleepers, with a "How accurate is this?" section','Safer syncing across devices, with live updates'];
+const APP_VERSION='0.49';
+const NEWS=['Sleep apnoea check (Rhythm tab): the 8-question STOP-Bang screen doctors use, with your measured snoring; it tells you if it’s worth raising with a doctor and goes in the doctor report','Plan for your type (Rhythm tab): add your commitments and Nightwise plans each day’s bedtime and wake time around them, checks how well they fit your body clock, and gives steps for your sleeper type','Your sleeper profile (Rhythm tab): your body-clock group, your sleeper type and a six-part sleep-health chart, based on scales used in sleep research','Report for your doctor (Journal tab): a printable sleep diary and summary of the last 2 weeks to 3 months, to print or save as a PDF','Health Connect: new nights from Samsung Health and other apps can come in automatically, and nights tracked here are saved with their sleep stages','Snore nudges (Android): an optional short buzz when you snore for a couple of minutes, to get you to shift position; try it as an experiment to see if your snoring drops','Snore remedies: experiments now measure snoring minutes, with side sleeping, nasal strips and raising the bed head to try, suggested when you snore a lot','Smart snooze: each snooze is shorter (15, 8, 4, 2, 1 min), so you’re up by your alarm time (or within 30 min) instead of snoozing for an hour','Spots catch-up sleep (short workdays, long lie-ins) and says so, instead of underestimating your sleep need','Sleep Cycle import: sleep stages, correct snore times and snoring insights from your history','Smoother start for new users: setup can set your work wake time, and “What’s new” waits until there is something new','Under the hood: alarm timing, smart wake and recordings are now tested on their own (daylight saving and time zones included)','Wake-up mood faces on the morning quick log','Sleep sounds keep playing with the screen off on Android, with a new Fan sound; listening pauses while they play','Sleep quality trend on Rhythm, with time asleep vs time in bed','Deep, light and awake percentages for tracked nights','More accurate sleep need: it now finds where extra sleep stops helping, instead of chasing your longest nights','Sleep quality %: a score for every night, with what made it (Journal and Tonight)','Shift schedule and earlier alarms now correctly take priority in the plan','Fixed: your fixed wake time now always sets the plan (it could be overridden by past alarm times). Choose every day or Mon–Fri only','Listen while you sleep: track from the bedside table, see snoring, and replay sleep talk, coughs and noises (Android)','Your personal best bedtime, learned from your best-rated days, now fine-tunes the plan (Rhythm)','Simpler alarm editor: the everyday settings up front, the rest under More options','A clearer Rhythm tab: your key estimates first, occasional tools folded under Tools','A tidier Tonight: the most urgent cards first, the rest under “More for today”','A “Log last night?” reminder after your alarm, and see how complete your last two weeks are, and the one step that most improves accuracy (Rhythm → How accurate is this?)','Quick log: one tap in the morning to log last night','Nights marked Unwell or Stressed no longer skew your learned sleep need','Nights logged abroad are shown and edited in their own time zone','Travel-proof: nights keep their own time zone, and trip nights don’t skew your body-clock estimate','Travel: Nightwise notices a new time zone and offers a jet-lag plan','On a weekday that’s usually hard, your bedtime reminder comes 30 minutes earlier and says why','Weekday patterns: if one night of the week is reliably harder, Tonight tells you on that day','A monthly recap on Tonight: what changed last month and what Nightwise has learned','Experiments now suggest what to try next, based on your own nights','Experiments in Journal: try one change for 1–2 weeks and see if it helped','Sleep regularity score on Rhythm: how alike each day’s sleep is to the day before','Seasons insight: once you have a year of nights, see how summer and winter change your sleep','Faster: only the tab you are looking at redraws','A full alarm clock: repeat days, smart wake windows, a sunrise screen, wake-up challenges and a reliability checklist','Imports from Sleep Cycle (CSV, Excel, zip, JSON) and Health Connect','Shift-work mode with a plan for each shift','Tonight’s timing: caffeine cut-off, light windows, nap and wind-down routine','Accuracy labels tested on simulated sleepers, with a "How accurate is this?" section','Safer syncing across devices, with live updates'];
 /* ---------- monthly recap: shown on Tonight during the first two weeks of a month, until dismissed ---------- */
 function monthRecap(m,now=Date.now()){const d=new Date(now);if(d.getDate()>14||S.sample||!S.settings.onboarded)return null;
  const P0=new Date(d.getFullYear(),d.getMonth()-1,1).getTime(),P1=new Date(d.getFullYear(),d.getMonth(),1).getTime(),Q0=new Date(d.getFullYear(),d.getMonth()-2,1).getTime();
@@ -675,12 +785,12 @@ function drawQuick(m){const el=$('#qlCard'),now=new Date(),h=now.getHours(),toda
  let seen='';try{seen=localStorage.getItem('nw.ql')||''}catch(e){}
  const show=S.settings.onboarded&&!S.sample&&!S.active&&h>=4&&h<12&&seen!==today&&S.nights.length>0&&!S.nights.some(x=>ymd(new Date(x.wake))===today);
  el.classList.toggle('hide',!show);if(!show)return;const g=qlGuess(m);el.dataset.b=g.bed;el.dataset.w=g.wake;
- el.innerHTML=`<div class="small muted">Good morning. Last night isn’t logged yet.</div><p style="margin:6px 0 8px;font-size:18px">Slept about <b>${hm(g.bed)}–${hm(g.wake)}</b>?</p><div class="small muted" style="margin:0 0 6px">${g.src==='alarm'?'Wake time from the alarm that rang.':g.src==='habit'?'From your usual times on days like today.':'From your plan.'} How do you feel? (optional)</div><div class="scale" id="qlMood"></div><div class="row" style="margin-top:10px"><button class="btn pri" id="qlYes">✓ Log it</button><button class="btn ghost" id="qlAdj">Adjust</button><button class="btn ghost" id="qlNo">Not today</button></div>`;
- scale($('#qlMood'),()=>qlMood,v=>qlMood=v)}
+ el.innerHTML=`<div class="small muted">Good morning. Last night isn’t logged yet.</div><p style="margin:6px 0 8px;font-size:18px">Slept about <b>${hm(g.bed)}–${hm(g.wake)}</b>?</p><div class="small muted" style="margin:0 0 6px">${g.src==='alarm'?'Wake time from the alarm that rang.':g.src==='habit'?'From your usual times on days like today.':'From your plan.'} How do you feel this morning? (optional)</div><div class="scale" id="qlMood"></div><div class="row" style="margin-top:10px"><button class="btn pri" id="qlYes">✓ Log it</button><button class="btn ghost" id="qlAdj">Adjust</button><button class="btn ghost" id="qlNo">Not today</button></div>`;
+ scale($('#qlMood'),()=>qlMood,v=>qlMood=v,true)}
 /* ---------- Rhythm layout: estimates first, then findings and charts; occasional tools folded away ---------- */
 function layoutRhythm(){const R=$('#rhythm'),tools=document.createElement('details');tools.id='toolsBox';tools.className='card';
  tools.innerHTML='<summary style="cursor:pointer;min-height:44px;display:flex;align-items:center"><div><h2 style="margin:0">Tools</h2><div class="small muted">Schedule and jet-lag planner, shift work, sleep cycles, phone features, fixed wake time</div></div></summary><div class="grid" id="toolsBody" style="margin-top:12px"></div>';
- const order=[R.querySelector('.two'),$('#sriCard'),$('#insCard'),$('#accCard'),$('#shiftCard'),$('#flowCard'),$('#notesCard'),$('#trendCard')].filter(Boolean);
+ const order=[R.querySelector('.two'),$('#profCard'),$('#typePlanCard'),$('#qTrendCard'),$('#sriCard'),$('#insCard'),$('#accCard'),$('#shiftCard'),$('#flowCard'),$('#notesCard'),$('#apneaCard'),$('#trendCard')].filter(Boolean);
  order.forEach(e=>R.appendChild(e));R.appendChild(tools);[$('#plannerCard'),$('#shiftSet'),$('#setRow')].filter(Boolean).forEach(e=>$('#toolsBody').appendChild(e))}
 layoutRhythm();
 /* ---------- Tonight layout: urgent prompts on top, the plan next, then at most 3 prompt cards in all ---------- */
@@ -761,10 +871,177 @@ function derive0(n){if(S.naps&&S.naps[ymd(new Date(n.bed))]&&!(n.tags||[]).inclu
  const q=n.mood&&n.energy?(n.mood+n.energy)/2:(n.mood||n.energy||null);
  const o=n.tzo,h=t=>(offH(t,o)+12)%24,tr=onTrip(n.wake);if(tr&&!(n.tags||[]).includes('Travel'))n=Object.assign({},n,{tags:(n.tags||[]).concat('Travel')});
  return Object.assign({},n,{tib,dur,on,mid:h(on+(n.wake-on)/2),bedH:h(n.bed),wakeH:h(n.wake),onH:h(on),q,travel:tr})}
+// Shortest duration whose smoothed rating gets within 15% of the climb from the worst to the best level.
+function kernelKnee(pts,from,to,step,sig,minW){const cs=[];for(let c=from;c<=to+1e-9;c+=step){let w=0,s=0;for(const p of pts){const k=Math.exp(-((p.x-c)**2)/(2*sig*sig));w+=k;s+=k*p.y}if(w>=minW)cs.push({c,v:s/w,w})}
+ if(!cs.length)return null;const hi=Math.max(...cs.map(o=>o.v)),lo=Math.min(...cs.map(o=>o.v)),k=cs.find(o=>o.v>=hi-.15*(hi-lo));return k?{c:k.c,v:k.v,w:k.w}:null}
+// Broken-stick fit: rating = a + b·min(duration, knee) + c·(timing gap). The knee with the least error is the need,
+// kept only if sleeping longer clearly helps up to it (b > 0) and there are nights on both sides of it.
+function hingeFit(rows){const fits=[];for(let k=6;k<=10.001;k+=.125){const L=rows.filter(r=>r[0]<k).length,R=rows.length-L;if(L<3||R<3)continue;
+  const X=rows.map(r=>[1,Math.min(r[0],k),r[2]]),y=rows.map(r=>r[1]),b=ols(X,y);if(!b||b[1]<=.15)continue;
+  let e=0;rows.forEach((r,i)=>{const f=b[0]+b[1]*X[i][1]+b[2]*X[i][2];e+=(y[i]-f)**2});fits.push({k,e})}
+ if(!fits.length)return null;
+ // Average the knees, weighted by how well each fits (profile likelihood), so a few nights more or less can't make it jump.
+ const emin=Math.min(...fits.map(f=>f.e)),s2=Math.max(emin/Math.max(1,rows.length-3),.05);let w=0,t=0;fits.forEach(f=>{const g=Math.exp(-(f.e-emin)/(2*s2));w+=g;t+=g*f.k});const k=t/w;
+ // How much to trust it: the fit must explain the ratings better than a flat line (R²), and there must be nights near the knee
+ // (with a gap, e.g. only 6 h workdays and 9.5 h lie-ins, the knee could be anywhere in between).
+ // R² here is what sleep length adds beyond the timing term alone.
+ const y=rows.map(r=>r[1]),b0=ols(rows.map(r=>[1,r[2]]),y),e0=b0?rows.reduce((t,r,i)=>t+(y[i]-b0[0]-b0[1]*r[2])**2,0):0,r2=e0>1e-9?Math.max(0,1-emin/e0):0;
+ const below=rows.filter(r=>r[0]>=k-1&&r[0]<k).length,above=rows.filter(r=>r[0]>=k&&r[0]<=k+1).length;
+ return {k,ev:Math.min(1,below/4)*Math.min(1,above/4),r2}}
 function kernelBest(pts,from,to,step,sig,minW){let best=null;for(let c=from;c<=to+1e-9;c+=step){let w=0,s=0;for(const p of pts){const k=Math.exp(-((p.x-c)**2)/(2*sig*sig));w+=k;s+=k*p.y}if(w>=minW){const v=s/w;if(!best||v>best.v+1e-9)best={c,v,w}}}return best}
 function ols(X,y){const k=X[0].length,A=[...Array(k)].map(()=>Array(k+1).fill(0));X.forEach((r,i)=>{for(let a=0;a<k;a++){for(let c=0;c<k;c++)A[a][c]+=r[a]*r[c];A[a][k]+=r[a]*y[i]}});for(let a=0;a<k;a++)A[a][a]+=1e-3;
  for(let c=0;c<k;c++){let p=c;for(let r=c+1;r<k;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];if(Math.abs(A[c][c])<1e-9)return null;for(let r=0;r<k;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let j=c;j<=k;j++)A[r][j]-=f*A[c][j]}}
  return A.map((r,i)=>r[k]/r[i])}
+/* ---------- sleeper profile: chronotype group (MCTQ), sleeper type (latent-class studies), sleep-health shape (Ru-SATED) ---------- */
+// MCTQ groups by sleep-corrected mid-sleep on free days (clock hours), in the questionnaire's seven bands.
+const MCTQ=[[2,'Extreme early type','🐓'],[3,'Moderate early type','🐦'],[4,'Slight early type','🐤'],[5,'Normal type','🐻'],[6,'Slight late type','🦊'],[7,'Moderate late type','🦉'],[99,'Extreme late type','🦇']];
+function mctqGroup(c){c=((c%24)+24)%24;if(c>=14)c-=24;return MCTQ.find(g=>c<g[0])}
+// Sleeper types found again and again when large samples are clustered (Lee et al. 2022; MIDUS profiles): good sleepers,
+// irregular sleepers, nappers, dissatisfied/inefficient sleepers, and short sleepers.
+const PHENO={good:['Good sleeper','🌿','Regular, efficient sleep of about the right length, and you wake up satisfied.'],irregular:['Irregular sleeper','🌊','Enough sleep, but the timing moves around from day to day.'],napper:['Napper','☀️','Night sleep topped up with frequent daytime naps.'],inefficient:['Dissatisfied / restless sleeper','🌀','A lot of time awake in bed, or mornings that don’t feel refreshing.'],short:['Short sleeper','⏳','Regularly sleeping less than your body needs.']};
+function sleeperProfile(m,days=30){const now=Date.now(),N=m.N.filter(x=>x.wake>now-days*D&&!x.travel&&!(x.tags||[]).includes('Unwell'));if(N.length<14)return {n:N.length,learning:true};
+ const share=f=>N.filter(f).length/N.length,lvl=(v,a,b)=>v==null?null:v>=a?2:v>=b?1:0,mn=f=>{const a=N.map(f).filter(v=>v!=null&&isFinite(v));return a.length?mean(a):null};
+ const sr=sri(m.N,now,days,5),midSd=sd(N.map(x=>x.mid)),awake=x=>Math.max(0,x.tib-x.dur),se=mn(x=>x.tib>0?x.dur/x.tib*100:null),dur=mn(x=>x.dur),rate=mn(x=>x.q);
+ const ck=(S.checks||[]).filter(c=>c.t>now-days*D&&isFinite(c.e)).map(c=>c.e),en=N.map(x=>x.energy).filter(v=>v!=null),alert=ck.length>=5?mean(ck):en.length>=5?mean(en):null;
+ const naps=share(x=>(x.tags||[]).includes('Nap'))*7;
+ // Ru-SATED (Buysse 2014): each dimension 0 (rarely), 1 (sometimes) or 2 (usually), from your own nights.
+ const D6=[['Regularity',sr?lvl(sr.v,81,74):lvl(-midSd,-.5,-1),sr?`regularity ${sr.v}/100`:`bedtimes vary by ±${Math.round(midSd*60)} min`,'Keep the same wake time every day, weekends included; bedtime follows.'],
+  ['Satisfaction',lvl(rate,3.75,3),rate!=null?`mornings rated ${rate.toFixed(1)} of 5`:'rate your mornings to measure this',rate!=null?'Check Insights for the notes that go with your best-rated mornings, and try one as an experiment.':'Rate your mornings for a couple of weeks; Nightwise then shows which habits go with good ones.'],
+  ['Alertness',lvl(alert,3.75,3),alert!=null?`daytime energy ${alert.toFixed(1)} of 5`:'add energy check-ins to measure this','Get daylight soon after waking, and keep caffeine before your cut-off time.'],
+  ['Timing',lvl(share(x=>x.mid>=14&&x.mid<=16),.7,.4),`${Math.round(share(x=>x.mid>=14&&x.mid<=16)*100)}% of nights centred 2–4 am`,'Morning light and dim evenings move your sleep earlier, 15–20 minutes at a time.'],
+  ['Efficiency',lvl(share(x=>awake(x)<.5),.7,.4),`under 30 min awake in bed on ${Math.round(share(x=>awake(x)<.5)*100)}% of nights`,'Go to bed only when sleepy, and if you’re awake for long, get up for a while and come back when drowsy.'],
+  ['Duration',lvl(share(x=>x.dur>=7&&x.dur<=9),.7,.4),`7–9 hours on ${Math.round(share(x=>x.dur>=7&&x.dur<=9)*100)}% of nights`,'Move bedtime earlier by 15 minutes every few nights until you reach your need.']].map(([k,v,why,tip])=>({k,v,why,tip}));
+ const got=D6.filter(d=>d.v!=null),score=got.reduce((t,d)=>t+d.v,0),max=got.length*2;
+ const tr={irregular:(sr&&sr.v<74)||midSd>1,napper:naps>=3,inefficient:(se!=null&&se<85)||(rate!=null&&rate<2.75),short:dur!=null&&(dur<m.need-1||dur<6)};
+ const kind=tr.inefficient?'inefficient':tr.short?'short':tr.irregular?'irregular':tr.napper?'napper':'good',also=Object.keys(tr).filter(k=>tr[k]&&k!==kind);
+ const why={inefficient:se!=null&&se<85?`sleep efficiency ${Math.round(se)}% (under 85%)`:`mornings rated ${rate&&rate.toFixed(1)} of 5`,short:`${fmtD(dur)} a night against a need of ${fmtD(m.need)}`,irregular:sr?`regularity ${sr.v}/100 (most adults score 74–86)`:`mid-sleep varies by ±${Math.round(midSd*60)} min`,napper:`naps on about ${Math.round(naps)} days a week`,good:`regularity${sr?` ${sr.v}/100`:' steady'}, ${se!=null?Math.round(se)+'% efficiency, ':''}${fmtD(dur)} a night`}[kind];
+ const weak=got.filter(d=>d.v<2).sort((a,b)=>a.v-b.v)[0]||null;
+ const ch=m.msfsc!=null&&m.chronoSrc!=='default'?mctqGroup(m.msfsc-12):null;
+ return {n:N.length,kind,also,why,D6,score,max,weak,ch,chMid:m.msfsc}}
+function radarSVG(D6,sz=170){const c=sz/2,r=c-26,pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/3,k=r*v;return [c+k*Math.cos(a),c+k*Math.sin(a)]};
+ const ring=f=>D6.map((_,i)=>pt(i,f).join(',')).join(' '),shape=D6.map((d,i)=>pt(i,d.v==null?0:(d.v+.5)/2.5).join(',')).join(' ');
+ return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" role="img" aria-label="Sleep health: ${D6.map(d=>`${d.k} ${d.v==null?'not measured':d.v+' of 2'}`).join(', ')}">
+  ${[.2,.6,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="#2f4c57" stroke-width="1"/>`).join('')}<polygon points="${shape}" fill="#5cb6a855" stroke="#5cb6a8" stroke-width="2"/>
+  ${D6.map((d,i)=>{const [x,y]=pt(i,1.22);return `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="${d.v==null?'#6f878f':'#c9c2a8'}">${d.k[0]}${d.k==='Regularity'?'u':''}</text>`}).join('')}</svg>`}
+function drawProfile(m){const el=$('#profCard');if(!el)return;const p=sleeperProfile(m);
+ if(p.learning){el.innerHTML=`<h2>Your sleeper profile</h2><p class="small muted" style="margin:0">Learning: ${p.n} of 14 nights in the last 30 days. After two weeks Nightwise describes your body-clock group, your sleeper type and the shape of your sleep health, using scales from sleep research.</p>`;return}
+ const P=PHENO[p.kind],lv=['rarely','sometimes','usually'];
+ el.innerHTML=`<h2>Your sleeper profile</h2>
+ <div class="row" style="gap:14px;align-items:flex-start;flex-wrap:wrap">
+  <div style="flex:1;min-width:190px">
+   ${p.ch?`<div class="small muted">Body-clock group</div><div style="font-size:20px;margin:2px 0 8px">${p.ch[2]} <b>${esc(p.ch[1])}</b></div>`:''}
+   <div class="small muted">Sleeper type</div><div style="font-size:20px;margin:2px 0 2px">${P[1]} <b>${esc(P[0])}</b></div>
+   <p class="small" style="margin:0 0 4px">${esc(P[2])} <span class="muted">Why: ${esc(p.why)}.</span></p>
+   ${p.also.length?`<p class="small muted" style="margin:0">Also shows signs of: ${p.also.map(k=>esc(PHENO[k][0].toLowerCase())).join(', ')}.</p>`:''}
+  </div>
+  <div style="text-align:center">${radarSVG(p.D6)}<div class="small">Sleep health <b>${p.score}/${p.max}</b></div></div>
+ </div>
+ <details style="margin-top:8px"><summary class="small" style="cursor:pointer;min-height:36px;display:flex;align-items:center">The six dimensions (Ru-SATED)</summary>
+  <ul class="small" style="margin:4px 0 0;padding-left:18px">${p.D6.map(d=>`<li><b>${d.k}</b>: ${d.v==null?'<span class="muted">not measured</span>':lv[d.v]} <span class="muted">· ${esc(d.why)}</span></li>`).join('')}</ul></details>
+ ${p.weak?`<p class="small" style="margin:8px 0 0"><b>Biggest gain: ${esc(p.weak.k.toLowerCase())}.</b> ${esc(p.weak.tip)}</p>`:''}
+ <p class="small muted" style="margin:8px 0 0">From your last 30 days (${p.n} nights). Body-clock groups follow the Munich ChronoType Questionnaire; sleeper types are the groups found when sleep researchers cluster large samples of adults; the six dimensions are Buysse’s Ru-SATED model of sleep health. These describe patterns, not a diagnosis, and change as your habits do.</p>`}
+/* ---------- plan for your type: a week that fits your body clock around your commitments ---------- */
+const commitW=dow=>{const c=S.settings&&S.settings.commit;return c&&c.w[dow]||''},commitE=dow=>{const c=S.settings&&S.settings.commit;return c&&c.e[dow]||''};
+const toN=v=>{const [h,mi]=v.split(':').map(Number);let x=(h+mi/60+12)%24;return x},wakeN=v=>{let x=toN(v);if(x<12)x+=24;return x};
+const DOWN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function weekPlan(m){const p=sleeperProfile(m),now=Date.now(),R=m.N.slice(-14),upsH=R.length?mean(R.map(x=>x.ups||0))*5/60:0,lat=m.lat||.25,need=m.need;
+ const durA=R.length>=7?mean(R.map(x=>x.dur)):null,kind=p.learning?null:p.kind,bodyWake=m.bodyWake,days=[];
+ const start=new Date(locH(now)<4?now:now+D);start.setHours(12,0,0,0);
+ for(let i=0;i<7;i++){const d=new Date(start.getTime()+i*D),dow=d.getDay();let wake=null,src='free',why='';
+  // shift work first
+  if(shiftOn()){const d0=new Date(d.getTime()-D),st=shiftOf(ymd(d0)),sn=shiftOf(ymd(d)),nd=Math.min(need,9);let sw=null;
+   if(st==='N')sw=h2c(shiftT('N').e)+1+nd;else if(st==='E')sw=h2c(shiftT('E').e)+1.25+nd;else if(sn==='D')sw=h2c(shiftT('D').s)-1.25;
+   if(sw!=null){wake=((sw%24)+12)%24;if(wake<12)wake+=24;src='shift';why='shift'}}
+  if(wake==null){const cw=commitW(dow)||(S.settings.fixedWake&&(S.settings.fixedDays!=='work'||(dow>=1&&dow<=5))?S.settings.fixedWake:'');if(cw){wake=wakeN(cw);src='commit';why=commitW(dow)?'up by':'fixed wake'}}
+  const al=(S.alarms||[]).filter(a=>a.on&&!a.follow).map(a=>nextOcc(a,midnight(d.getTime())-6*H,null)).filter(t=>t&&ymd(new Date(t))===ymd(d)&&locH(t)>=3&&locH(t)<=13).sort((a,b)=>a-b)[0];
+  if(al&&src!=='shift'){let h=hn(al);if(h<12)h+=24;if(wake==null||h<wake-1/6){wake=h;src='alarm';why='alarm'}}
+  days.push({d,dow,wake,src,why})}
+ const fixedD=days.filter(x=>x.src!=='free'&&x.src!=='shift'),anchor=fixedD.length?mean(fixedD.map(x=>x.wake)):null;
+ const lie=kind==='irregular'?.5:1;
+ days.forEach(x=>{if(x.wake==null){x.wake=anchor!=null?Math.min(Math.max(bodyWake,anchor),anchor+lie):bodyWake;x.why=anchor!=null?(x.wake>anchor+.05?`sleep in ${Math.round((x.wake-anchor)*60)} min at most`:'same as work days'):'your body clock'}
+  let tib=need+lat+upsH;x.capped=false;
+  // Restless sleepers: time in bed close to the sleep you actually get (never under 6 h), the core of CBT-I sleep scheduling.
+  if(kind==='inefficient'&&durA!=null&&durA+.5<tib){tib=Math.max(6,durA+.5);x.capped=true}
+  x.bed=x.wake-tib;x.out=x.wake-upsH/2;
+  const e=commitE((x.dow+6)%7);x.late=false;if(e){let en=toN(e);if(en<4)en+=24;if(x.bed<en+.5){x.bed=en+.5;x.late=true}}
+  x.sleep=x.wake-x.bed-lat-upsH});
+ const mid=x=>(x.bed+lat+x.wake)/2,work=days.filter(x=>x.src!=='free'),free=days.filter(x=>x.src==='free');
+ const bio=m.msfsc!=null&&m.chronoSrc!=='default'?m.msfsc:null,workMid=work.length?mean(work.map(mid)):null,freeMid=free.length?mean(free.map(mid)):null;
+ const gap=bio!=null&&workMid!=null?bio-workMid:null,sjlPlan=workMid!=null&&freeMid!=null?freeMid-workMid:null;
+ // current habit (last 14 nights) vs the plan, for gradual steps
+ const curBed=R.length>=5?mean(R.map(x=>x.bedH)):null,curWake=R.length>=5?mean(R.map(x=>x.wakeH)):null,planBed=mean(days.map(x=>x.bed)),bedShift=curBed!=null?curBed-planBed:0;
+ return {p,days,gap,sjlPlan,curBed,curWake,bedShift,anchor,durA,kind,need,lat,work:work.length}}
+function planSteps(w,m){const S2=[],p=w.p,c=p.ch?((m.msfsc-12)%24+24)%24:null,late=c!=null&&c>=5,early=c!=null&&c<3;
+ const add=(t,why,act)=>S2.push({t,why,act});
+ if(w.gap!=null&&w.gap>.5)add(`Get daylight within an hour of waking, and keep the last 2 hours before bed dim.`,`Your body clock runs ${fmtD(w.gap)} later than your commitments allow. Morning light moves it earlier and evening light pushes it later.`,['xp','Daylight walk within an hour of waking']);
+ if(w.gap!=null&&w.gap<-.75)add(`Get bright light in the late afternoon and early evening, and keep the bedroom dark until your wake time.`,`Your body clock runs ${fmtD(-w.gap)} earlier than your plan, so you may wake before you need to.`);
+ if(Math.abs(w.bedShift)>.4)add(`Move bedtime ${w.bedShift>0?'earlier':'later'} by 15–20 minutes every 3 nights, not all at once.`,`You currently go to bed around ${fmtN(w.curBed)}; the plan is about ${fmtN(w.curBed-w.bedShift)}. Body clocks adjust about 15–30 minutes a day, so big jumps don’t stick.`,Math.abs(w.bedShift)>1&&w.anchor!=null?['shift']:null);
+ if(w.kind==='irregular')add(`Get up at the same time every day, within 30 minutes, weekends included.`,`A fixed wake time is the quickest way to make sleep regular, and regularity is linked to health as strongly as sleep length.`,['xp','Same wake time every day']);
+ if(w.sjlPlan!=null&&w.sjlPlan>.9&&w.kind!=='irregular')add(`Keep lie-ins to about an hour.`,`Longer lie-ins shift your clock later, which makes Monday mornings feel like jet lag.`,['xp','Same wake time every day']);
+ if(w.kind==='short')add(`Protect your sleep window: aim for lights out by the plan time on work nights.`,`You average ${fmtD(w.durA||0)} against a need of ${fmtD(w.need)}. Earlier bedtimes work better than lie-ins, which shift your clock later.`);
+ if(w.kind==='napper')add(`If you nap, keep it under 30 minutes and before about 3 pm; skip naps on days after a poor night if you then sleep badly.`,`Long or late naps take the edge off night-time sleep pressure.`);
+ if(w.kind==='inefficient')add(`Go to bed only when sleepy, and if you’re awake for about 20 minutes, get up and do something quiet in dim light until drowsy.`,`This (stimulus control, part of CBT-I) retrains bed as a place for sleep. The plan keeps time in bed close to the sleep you actually get, never under 6 hours. Don’t shorten time in bed if you have bipolar disorder or epilepsy, and don’t drive when drowsy. If poor sleep has lasted 3 months or more, CBT-I with a clinician is the recommended treatment.`);
+ if(late&&!(w.gap>.5))add(`Keep your free-day wake time steady and get morning light: late types drift later easily.`,`Your body-clock group is ${p.ch[1].toLowerCase()}.`);
+ if(early)add(`Avoid letting bedtime creep earlier and earlier; some evening light helps you stay up to the plan.`,`Your body-clock group is ${p.ch[1].toLowerCase()}.`);
+ const cover={Regularity:'same time',Timing:'daylight',Duration:'bedtime',Efficiency:'only when sleepy',Alertness:'daylight',Satisfaction:'\u0000'};
+ if(p.weak&&!S2.some(x=>x.t.toLowerCase().includes(cover[p.weak.k]||p.weak.k.toLowerCase())))add(p.weak.tip,`Your weakest sleep-health dimension is ${p.weak.k.toLowerCase()} (${p.weak.why}).`);
+ return S2.slice(0,5)}
+let commitEdit=false;
+function drawTypePlan(m){const el=$('#typePlanCard');if(!el)return;const w=weekPlan(m),p=w.p;
+ const ed=commitEdit||(!w.work&&!S.settings.commitSeen);
+ const t=v=>esc(fmtN(v)),srcT={commit:'commitment',alarm:'alarm',shift:'shift',free:'free day'};
+ let h=`<h2>Plan for your type</h2><p class="small muted" style="margin:-4px 0 10px">${p.learning?`Built from your commitments and sleep need for now; after 14 nights it also fits your sleeper type.`:`For a ${esc(PHENO[p.kind][0].toLowerCase())}${p.ch?` and ${esc(p.ch[1].toLowerCase())}`:''}, needing about ${fmtD(w.need)}, around the times you can’t move.`}</p>`;
+ h+=`<table class="small" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Morning</th><th style="text-align:left">Lights out<div class="muted" style="font-weight:400">night before</div></th><th style="text-align:left">Wake</th><th style="text-align:left">Why</th></tr></thead><tbody>${w.days.map(x=>`<tr><td>${DOWN[x.dow]}</td><td><b>${t(x.bed+w.lat)}</b>${x.late?' <span class="tag" title="Evening commitment">late night</span>':''}</td><td style="white-space:nowrap">${t(x.wake)}</td><td class="muted">${esc(x.src==='free'?x.why:srcT[x.src]+(x.why&&x.why!==srcT[x.src]&&x.src!=='alarm'?'':''))}${x.capped?' · time in bed matched to your sleep':''}${x.late&&x.sleep<w.need-.25?` · only ${fmtD(Math.max(0,x.sleep))}`:''}</td></tr>`).join('')}</tbody></table>`;
+ if(w.gap!=null){const g=Math.abs(w.gap);h+=`<p class="small" style="margin:10px 0 0"><b>Fit with your body clock:</b> ${g<.5?`good. Your commitments line up with when your body wants to sleep (within ${Math.round(g*60)} min).`:g<1.5?`your body clock runs ${fmtD(g)} ${w.gap>0?'later':'earlier'} than your commitments. That’s realistic to close in 2–3 weeks with the steps below.`:`your body clock runs ${fmtD(g)} ${w.gap>0?'later':'earlier'} than your commitments. Expect to move about an hour with light timing; beyond that, protect your sleep length and, if you can, choose later ${w.gap>0?'starts':'finishes'}.`}</p>`}
+ if(w.sjlPlan!=null&&Math.abs(w.sjlPlan)>=.25)h+=`<p class="small muted" style="margin:4px 0 0">Social jet lag in this plan: ${fmtD(Math.abs(w.sjlPlan))} (most people manage under an hour comfortably).</p>`;
+ const st=planSteps(w,m);if(st.length)h+=`<h3 style="margin:12px 0 4px">What to change</h3><ol class="small" style="margin:0;padding-left:20px">${st.map((x,i)=>`<li style="margin:4px 0"><b>${esc(x.t)}</b> <span class="muted">${esc(x.why)}</span>${x.act?` <button class="btn ghost" style="min-height:32px;padding:2px 10px;margin-top:4px" data-pa="${i}">${x.act[0]==='xp'?'Try for 14 days':'Plan a gradual shift'}</button>`:''}</li>`).join('')}</ol>`;
+ h+=`<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="tpUse">Remind me at these bedtimes</button>${w.work?`<button class="btn" id="tpAlarms">Set alarms for these wake times</button>`:''}<button class="btn ghost" id="tpEdit">${ed?'Hide commitments':'Edit commitments'}</button></div>`;
+ if(ed){const c=S.settings.commit||{w:Array(7).fill(''),e:Array(7).fill('')};
+  h+=`<div style="border-top:1px solid #2f4c57;margin-top:12px;padding-top:10px"><p class="small" style="margin:0 0 6px"><b>Your commitments</b>: the latest you can get up each day (leave blank for a free day), and anything that keeps you up late.${S.settings.fixedWake?` Your fixed wake time (${esc(S.settings.fixedWake)}) is used where a day is blank.`:''}</p>
+  <table class="small" style="width:100%"><thead><tr><th style="text-align:left">Day</th><th style="text-align:left">Up by</th><th style="text-align:left">Busy until (evening)</th></tr></thead><tbody>${[1,2,3,4,5,6,0].map(i=>`<tr><td>${DOWN[i]}</td><td><input type="time" data-cw="${i}" value="${esc(c.w[i]||'')}" aria-label="${DOWN[i]} up by"></td><td><input type="time" data-ce="${i}" value="${esc(c.e[i]||'')}" aria-label="${DOWN[i]} busy until"></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="tpSave">Save commitments</button><button class="btn ghost" id="tpCopy">Copy Monday to weekdays</button></div></div>`}
+ h+=`<p class="small muted" style="margin:10px 0 0">Times update as Nightwise learns. Lights-out allows for your usual ${Math.round(w.lat*60)} min to fall asleep. Tonight’s target on the Tonight tab follows this plan.</p>`;
+ el.innerHTML=h;el._w=w;el._steps=st}
+document.addEventListener('click',e=>{const el=$('#typePlanCard');if(!el||!el.contains(e.target))return;const b=e.target.closest('button');if(!b)return;const w=el._w;
+ if(b.id==='tpEdit'){commitEdit=!(commitEdit||(!w.work&&!S.settings.commitSeen));S.settings.commitSeen=true;drawTypePlan(M);return}
+ if(b.id==='tpCopy'){const v=el.querySelector('[data-cw="1"]').value,ev=el.querySelector('[data-ce="1"]').value;[2,3,4,5].forEach(i=>{el.querySelector(`[data-cw="${i}"]`).value=v;el.querySelector(`[data-ce="${i}"]`).value=ev});return}
+ if(b.id==='tpSave'){const g=(a,i)=>(el.querySelector(`[data-${a}="${i}"]`)||{}).value||'';S.settings.commit={w:[0,1,2,3,4,5,6].map(i=>g('cw',i)),e:[0,1,2,3,4,5,6].map(i=>g('ce',i))};S.settings.commitSeen=true;commitEdit=false;save();refresh();toast('Commitments saved: your plan has been rebuilt');return}
+ if(b.id==='tpUse'){S.settings.rem={on:true,lead:(S.settings.rem&&S.settings.rem.lead)||30};save();refresh();toast(NAT?`Bedtime reminder on, ${S.settings.rem.lead} min before lights out`:'Bedtime reminder turned on (it notifies in the Android app)');return}
+ if(b.id==='tpAlarms'){const grp={};w.days.filter(x=>x.src==='commit').forEach(x=>{const k=fmtN(x.wake);(grp[k]=grp[k]||{v:x.wake,days:[]}).days.push(x.dow)});let n=0;
+  Object.values(grp).forEach(g=>{let c=(g.v-12+24)%24;const h=Math.floor(c),mi=Math.round((c-h)*60)%60;const have=alarms().some(a=>a.on&&!a.follow&&a.h===h&&a.m===mi&&g.days.every(d=>(a.days||[]).includes(d)));
+   if(!have){alarms().push({id:'a'+Date.now().toString(36)+n+Math.random().toString(36).slice(2,4),h,m:mi,days:g.days.sort(),label:'Up by (plan)',on:true,win:15,snooze:9,snzMax:0,chal:'none',sound:'gentle',vib:true,follow:false,check:false});n++}});
+  S.alarms.sort((x,y)=>(x.h*60+x.m)-(y.h*60+y.m));saveAlarms();toast(n?`${n} alarm${n>1?'s':''} added, with a 15-minute smart wake window`:'Your alarms already cover these wake times');return}
+ if(b.dataset.pa!=null){const a=(el._steps[+b.dataset.pa]||{}).act;if(!a)return;
+  if(a[0]==='xp'){const now=Date.now(),d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);d.setHours(18,0,0,0);if((S.exps||[]).some(x=>!x.del&&!x.stop&&now<x.start+x.days*D)){toast('Finish your current experiment first (Journal tab)');return}
+   S.exps=(S.exps||[]).concat({id:'x'+now.toString(36),name:a[1],start:d.getTime(),days:14,mt:now}).slice(-50);save();toast(`Experiment started: ${a[1]}`);return}
+  if(a[0]==='shift'){$('#toolsBox').open=true;const pw=$('#pWake'),v=(w.anchor-12+24)%24;pw.value=String(Math.floor(v)).padStart(2,'0')+':'+String(Math.round((v%1)*60)%60).padStart(2,'0');pw.dispatchEvent(new Event('input',{bubbles:true}));pw.dispatchEvent(new Event('change',{bubbles:true}));$('#plannerCard').scrollIntoView({behavior:'smooth'});return}}});
+$('#toPlan').onclick=e=>{e.preventDefault();show('rhythm');setTimeout(()=>{const c=$('#typePlanCard');if(c)c.scrollIntoView({behavior:'smooth'})},50)};
+/* ---------- sleep apnoea check: STOP-Bang questionnaire plus measured snoring ---------- */
+const SB=[['s','Do you snore loudly (louder than talking, or heard through a closed door)?'],['t','Do you often feel tired, fatigued or sleepy during the day?'],['o','Has anyone seen you stop breathing, or choke or gasp, while you sleep?'],['p','Do you have high blood pressure, or take treatment for it?'],
+ ['b','Is your BMI over 35? (For example 1.75 m and over 107 kg, or 5′9″ and over 236 lb.)'],['a','Are you over 50?'],['n','Is your neck more than 40 cm (16 in) around, measured at the collar?'],['g','Were you assigned male at birth?']];
+function snoreStats(m){const L=m.N.filter(x=>x.snd).slice(-30);return L.length>=5?{n:L.length,avg:mean(L.map(x=>x.snd.snore)),long:L.filter(x=>x.snd.snore>=60).length}:null}
+function apneaResult(m){const sb=S.settings.stopbang,sn=snoreStats(m);if(!sb)return {sn};const score=SB.filter(q=>sb.a[q[0]]).length;
+ const loud=sn&&sn.avg>=60,level=score>=5?'high':score>=3||(loud&&score>=2)?'mid':'low';return {score,level,sn,t:sb.t,loud}}
+let apneaForm=false;
+function drawApnea(m){const el=$('#apneaCard');if(!el)return;const r=apneaResult(m),sb=S.settings.stopbang,sn=r.sn;
+ const snLine=sn?`<p class="small" style="margin:6px 0 0">Measured by Nightwise: about <b>${Math.round(sn.avg)} min</b> of snoring a night over your last ${sn.n} listened nights${sn.long?`, an hour or more on ${sn.long}`:''}.</p>`:`<p class="small muted" style="margin:6px 0 0">Turn on “Listen while I sleep” when you track, and Nightwise adds how much you actually snore.</p>`;
+ let h=`<h2>Sleep apnoea check</h2><p class="small muted" style="margin:-4px 0 8px">Obstructive sleep apnoea is when the airway keeps closing during sleep. It’s common, often unnoticed, and treatable. This uses STOP-Bang, the 8-question screen doctors use, together with your measured snoring.</p>`;
+ if(apneaForm||!sb){if(!apneaForm){h+=snLine+`<div class="row" style="margin-top:10px"><button class="btn" id="sbStart">Take the 8-question check</button></div>`}
+  else{const a=(sb&&sb.a)||{},pre={s:sn?sn.avg>=30:undefined};h+=`<form id="sbForm">${SB.map(q=>{const v=a[q[0]]!=null?a[q[0]]:pre[q[0]];return `<fieldset style="border:0;padding:0;margin:8px 0"><legend class="small" style="margin-bottom:4px">${esc(q[1])}${q[0]==='s'&&sn?` <span class="muted">(Nightwise heard about ${Math.round(sn.avg)} min a night.)</span>`:''}</legend><label style="margin-right:16px;min-height:36px;display:inline-flex;align-items:center;gap:6px"><input type="radio" name="sb_${q[0]}" value="1"${v===true?' checked':''}> Yes</label><label style="min-height:36px;display:inline-flex;align-items:center;gap:6px"><input type="radio" name="sb_${q[0]}" value="0"${v===false?' checked':''}> No</label></fieldset>`}).join('')}
+   <div class="row"><button type="button" class="btn pri" id="sbSave">See result</button><button type="button" class="btn ghost" id="sbCancel">Cancel</button></div><p class="small muted" style="margin:6px 0 0">Answers stay on this device (and your synced account, if you use one).</p></form>`}}
+ else{const L={low:['Low likelihood','#5cb6a8',`Your answers score ${r.score} of 8. Scores of 0–2 make moderate or severe sleep apnoea unlikely.`],mid:['Worth raising with a doctor','#e2a55b',`Your answers score ${r.score} of 8${r.loud&&r.score<3?', and you snore for an hour or more most nights':''}. That puts you in the group where a doctor may suggest a sleep study. Many people in this group turn out not to have apnoea, but it’s worth asking.`],high:['Worth raising with a doctor soon','#e2725b',`Your answers score ${r.score} of 8. Scores of 5 or more are where sleep apnoea is most often found. A doctor can arrange a home or lab sleep study, and treatment usually helps a lot.`]}[r.level];
+  h+=`<div style="font-size:20px;margin:4px 0;color:${L[1]}"><b>${L[0]}</b></div><p class="small" style="margin:0">${L[2]}</p>${snLine}
+  ${r.level!=='low'?`<p class="small" style="margin:6px 0 0">Bring the <a href="#" id="sbRep" style="color:#5cb6a8">doctor report</a> from the Journal tab: it includes this result and your snoring.</p>`:''}
+  <p class="small muted" style="margin:8px 0 0">STOP-Bang is good at catching sleep apnoea (it misses few cases) but it also flags many people who don’t have it, so it can’t tell you that you have it. Only a sleep study can. See a doctor sooner if you’re sleepy while driving. Taken ${esc(fmtDate(r.t,{day:'numeric',month:'short',year:'numeric'}))}.</p>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="sbRetake">Retake</button><button class="btn ghost" id="sbDel">Delete my answers</button></div>`}
+ el.innerHTML=h}
+document.addEventListener('click',e=>{const el=$('#apneaCard');if(!el||!el.contains(e.target))return;const b=e.target.closest('button,a');if(!b)return;
+ if(b.id==='sbStart'||b.id==='sbRetake'){apneaForm=true;drawApnea(M);return}
+ if(b.id==='sbCancel'){apneaForm=false;drawApnea(M);return}
+ if(b.id==='sbRep'){e.preventDefault();show('journal');setTimeout(()=>openReport(30),30);return}
+ if(b.id==='sbDel'){ask('Delete your answers?','The check result is removed from this device and from your report.',()=>{delete S.settings.stopbang;S.settings.sbDel=Date.now();save();drawApnea(M)});return}
+ if(b.id==='sbSave'){const a={},miss=[];SB.forEach(q=>{const v=el.querySelector(`input[name="sb_${q[0]}"]:checked`);if(v)a[q[0]]=v.value==='1';else miss.push(q)});
+  if(miss.length){toast(`Answer all 8 questions (${miss.length} left)`);return}S.settings.stopbang={t:Date.now(),a};apneaForm=false;save();drawApnea(M);el.scrollIntoView({behavior:'smooth'})}});
 function chronoName(c){c=((c%24)+24)%24;return c<2.5?'Strong early bird':c<3.5?'Early bird':c<4.6?'In-between':c<5.6?'Night owl':'Strong night owl'}
 
 function build(){
@@ -785,10 +1062,13 @@ function build(){
  // sleep need
  const pn=(S.seed&&S.seed.need)||8;let need=pn, needSrc=S.seed&&S.seed.need?'answers':'default';
  const free=NR.filter(x=>!x.alarm), work=NR.filter(x=>x.alarm), freeH=NH.filter(x=>!x.alarm);
- let fitN=r>=5&&sd(rated.map(x=>x.q))>=.35?kernelBest(rated.map(x=>({x:x.dur,y:x.q})),6,10,.25,.55,1.6):null;
+ // Ratings rise with sleep up to your need and then level off, so need is the knee of that curve, not its highest
+ // point (on a plateau the highest point is just noise, often at the longest nights).
+ let fitN=r>=5&&sd(rated.map(x=>x.q))>=.35?kernelKnee(rated.map(x=>({x:x.dur,y:x.q})),6,10,.25,.55,1.6):null;
  // with more data: regress day rating on duration (quadratic) while controlling for body-clock misalignment, so long lie-ins on well-timed weekends don't inflate the estimate
  if(r>=10){const b0=free.length>=2?mean(free.map(x=>x.mid)):mean(NR.map(x=>x.mid));const beta=ols(rated.map(x=>[1,x.dur-8,(x.dur-8)**2,Math.abs(x.mid-b0)]),rated.map(x=>x.q));
-  if(beta&&beta[2]<-.05){const v=8-beta[1]/(2*beta[2]);if(v>=5.5&&v<=10.5)fitN={c:clamp(v,6,10),v:0,w:r,ols:true}}}
+  if(beta&&beta[2]<-.05){const v=8-beta[1]/(2*beta[2]);if(v>=5.5&&v<=10.5)fitN={c:clamp(v,6,10),v:0,w:r,ols:true}}
+  const hk=hingeFit(rated.map(x=>[x.dur,x.q,Math.abs(x.mid-b0)]));if(hk)fitN={c:hk.k,v:0,w:r,hinge:true,ev:hk.ev}}
  // rested alarm-free nights: with little recent debt, how long you sleep when nothing wakes you is a direct read of your need
  const fr=freeH.filter(x=>{const prev=N.filter(y=>y.wake<x.wake&&y.wake>x.wake-7*D);return prev.length>=3&&mean(prev.map(y=>Math.max(0,pn-y.dur)))<.75&&x.dur>=5&&x.dur<=11});
  const freeNeed=fr.length>=3?[...fr.map(x=>x.dur)].sort((a,b)=>a-b)[fr.length>>1]:null,freeSd=fr.length>=3?sd(fr.map(x=>x.dur)):null;
@@ -796,7 +1076,12 @@ function build(){
  if(kN){const est=(wR*(fitN?fitN.c:0)+wF*(freeNeed||0))/kN;need=pn+(est-pn)*kN/(kN+(NP.ns!=null?NP.ns:6));needSrc='learned'}
  // expected error in minutes, measured on simulated sleepers (tools/validate-model.js)
  const nn=NR.length,band=(a,b,c,d)=>nn<10?a:nn<21?b:nn<45?c:d;
- const needErr=needSrc==='learned'?band(32,21,19,16):needSrc==='answers'?30:33;
+ // Chronic short workdays + long lie-ins (catching up): ratings and lie-ins both mislead here. The need is taken as at least
+ // the midpoint of the two (validated on simulated owls with early alarms) and shown as less certain.
+ const wkH=work.filter(x=>!x.sick&&!x.travel),frH=free.filter(x=>!x.sick&&!x.travel),wkM=wkH.length>=8?mean(wkH.map(x=>x.dur)):null,frM=frH.length>=4?mean(frH.map(x=>x.dur)):null;
+ const restricted=wkM!=null&&frM!=null&&frM-wkM>=1.5;let weekAvg=null;
+ if(restricted){weekAvg=(wkM+frM)/2;if(need<weekAvg)need=weekAvg}
+ const needErr=restricted?band(45,40,30,30):needSrc==='learned'?band(32,21,19,16):needSrc==='answers'?30:33;
  const lvl=e=>e<=15?'confident':e<=25?'likely':'learning';
  const needConf=needSrc==='learned'?lvl(needErr):needSrc;
  // chronotype (MCTQ)
@@ -824,13 +1109,19 @@ function build(){
  const planDay=new Date(locH(now)<4?now:now+D),dow=planDay.getDay(),DAYS=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
  const same=NR.filter(x=>new Date(x.wake).getDay()===dow).slice(-4);
  const usual=same.length>=2?same.filter(x=>x.alarm).length/same.length>=.5:(dow>=1&&dow<=5&&work.length>=3&&work.length/NR.length>=.5);
- const fw=S.settings.fixedWake;
+ // A fixed wake time (work/school) always wins on the days it applies; the habit and alarm rules below must not override it.
+ const fw=commitW(dow)||(S.settings.fixedWake&&(S.settings.fixedDays!=='work'||(dow>=1&&dow<=5))?S.settings.fixedWake:'');
  if(fw){const [a,b]=fw.split(':').map(Number);wake=(a+b/60+12)%24;if(wake<12)wake+=24;onset=wake-need-ups;wakeSrc='fixed'}
+ // Shift work outranks the fixed wake time: tonight's or tomorrow's shift sets when you wake.
+ let sw=null;if(shiftOn()){const d0=new Date(now);if(d0.getHours()<8)d0.setDate(d0.getDate()-1);const d1=new Date(d0);d1.setDate(d1.getDate()+1);const st=shiftOf(ymd(d0)),sn=shiftOf(ymd(d1)),nd=Math.min(need,9);
+  if(st==='N')sw=h2c(shiftT('N').e)+1+nd;else if(st==='E')sw=h2c(shiftT('E').e)+1.25+nd;else if(sn==='D')sw=h2c(shiftT('D').s)-1.25}
+ if(sw!=null){wake=((sw%24)+12)%24;if(wake<12)wake+=24;onset=wake-need-ups;wakeSrc='shift'}
  const realA=(S.alarms||[]).filter(a=>a.on&&!a.follow).map(a=>({a,t:nextOcc(a,midnight(planDay.getTime())-6*H,null)})).filter(x=>x.t&&ymd(new Date(x.t))===ymd(planDay)&&locH(x.t)>=3&&locH(x.t)<=13).sort((x,y)=>x.t-y.t)[0];
- if(!fw&&realA){wake=hn(realA.t);if(wake<12)wake+=24;onset=wake-need-ups;wakeSrc='set';var wakeLbl=realA.a.label||'alarm'}
- else if(usual&&work.length>=2){wake=mean(work.slice(-10).map(x=>x.wakeH));onset=wake-need-ups;wakeSrc='alarm'}
- else if(n<3&&S.seed&&S.seed.workWake!=null&&dow>=1&&dow<=5){wake=S.seed.workWake;onset=wake-need-ups;wakeSrc='alarm'}
- const alarmCut=wakeSrc!=='body'?(bio+need/2+ups/2)-wake:0;
+ // An alarm you set for that morning still wins if it rings earlier than the fixed time (an early flight, say).
+ if(sw==null&&realA&&(!fw||(()=>{let h=hn(realA.t);if(h<12)h+=24;return h<wake-1/6})())){wake=hn(realA.t);if(wake<12)wake+=24;onset=wake-need-ups;wakeSrc='set';var wakeLbl=realA.a.label||'alarm'}
+ else if(!fw&&sw==null&&usual&&work.length>=2){wake=mean(work.slice(-10).map(x=>x.wakeH));onset=wake-need-ups;wakeSrc='alarm'}
+ else if(!fw&&sw==null&&n<3&&S.seed&&S.seed.workWake!=null&&dow>=1&&dow<=5){wake=S.seed.workWake;onset=wake-need-ups;wakeSrc='alarm'}
+ const alarmCut=wakeSrc!=='body'&&wakeSrc!=='shift'?(bio+need/2+ups/2)-wake:0;
  const bedModel=onset-lat;
  // Personal best bedtime: from rated nights (morning rating plus next-day energy check-ins), the bedtime band followed by the best days.
  // When the evidence is strong it pulls tonight's ideal toward it: weight n/(n+30), at most 30 min earlier or 15 min later.
@@ -890,7 +1181,7 @@ function build(){
  const dip=pk1?seg(pk1.t+H,tw+span*.8,(a,b)=>a<b):null;
  const pk2=dip?seg(dip.t+H,tb-.75*H,(a,b)=>a>b):null;
  const stage=(n>=30&&r>=20&&chk.length>=15)?4:(n>=14&&chk.length>=6)?3:(n>=10&&r>=8)?2:n>=5?1:0;
- return {bestBed,bedModel,bedPull:pull,setAside,phaseErr,needErr,chronoErr,se,wakeLbl:typeof wakeLbl!=='undefined'?wakeLbl:'',NR,needConf,chronoConf,frN:fr.length,freeNeed,freeSd,wakeSrc,alarmCut,bodyWake,planDow:DAYS[dow],N,n,r,need,needSrc,fitN,msf,msw,msfsc,sjl,chronoSrc,bio,idealMid,midSrc,lat,wake,onset,bedIdeal,bedTarget,stepped,habitBed,habitMid,gap,debt,debtN:debtN.length,consist,curve,tw,tb,grog,pk1,dip,pk2,delta,fitR,chk:chk.length,lastNightLogged,score,stage,free:free.length,work:work.length};
+ return {restricted,wkM,frM,bestBed,bedModel,bedPull:pull,setAside,phaseErr,needErr,chronoErr,se,wakeLbl:typeof wakeLbl!=='undefined'?wakeLbl:'',NR,needConf,chronoConf,frN:fr.length,freeNeed,freeSd,wakeSrc,alarmCut,bodyWake,planDow:DAYS[dow],N,n,r,need,needSrc,fitN,msf,msw,msfsc,sjl,chronoSrc,bio,idealMid,midSrc,lat,wake,onset,bedIdeal,bedTarget,stepped,habitBed,habitMid,gap,debt,debtN:debtN.length,consist,curve,tw,tb,grog,pk1,dip,pk2,delta,fitR,chk:chk.length,lastNightLogged,score,stage,free:free.length,work:work.length};
 }
 
 /* ---------- insights ---------- */
@@ -936,19 +1227,20 @@ function sri(N,end,span=30,minP=7){const key=(end||'now')+'/'+span;let c=_sri.ge
  const v=pairs>=minP?Math.round(-100+200*agree/tot):null;c[key]=v?{v,pairs}:null;return c[key]}
 function sriWord(v){return v>=86?'very regular':v>=81?'regular':v>=74?'fairly regular':'irregular'}
 /* ---------- personal experiments: try one change for 7–14 days, compare with the nights before ---------- */
-const EXP_PRESETS=['No caffeine after 2 pm','Same wake time every day','No screens in the last hour','Wind-down routine every night','Daylight walk within an hour of waking','No alcohol','Exercise before 6 pm','Finish eating 3 hours before bed','Cooler bedroom'];
+const EXP_PRESETS=['No caffeine after 2 pm','Same wake time every day','No screens in the last hour','Wind-down routine every night','Daylight walk within an hour of waking','No alcohol','Exercise before 6 pm','Finish eating 3 hours before bed','Cooler bedroom','Sleep on my side','Nasal strips or spray','Raise the head of the bed','Snore nudges'];
 function cleanExps(a){return (Array.isArray(a)?a:[]).filter(e=>e&&typeof e.id==='string'&&isFinite(e.start)&&[7,10,14].includes(+e.days)).map(e=>({id:e.id.slice(0,40),name:String(e.name||'Experiment').slice(0,60),start:+e.start,days:+e.days,mt:+e.mt||0,...(e.del?{del:true}:{}),...(e.stop?{stop:+e.stop}:{})})).slice(-50)}
 function expCompare(N,e){const D=864e5,end=Math.min(e.stop||Infinity,e.start+e.days*D),bw=Math.max(e.days,14);
  const dur=N.filter(x=>x.wake>e.start&&x.wake<=end+12*H),bef=N.filter(x=>x.wake<=e.start&&x.wake>e.start-bw*D);
  const stat=(f,lo)=>{const a=bef.map(f).filter(v=>v!=null&&isFinite(v)),b=dur.map(f).filter(v=>v!=null&&isFinite(v));if(a.length<lo||b.length<lo)return null;
   const d=mean(b)-mean(a),se=Math.sqrt((a.length>1?sd(a)**2:0)/a.length+(b.length>1?sd(b)**2:0)/b.length)||1e-9,z=Math.abs(d)/se;return {a:mean(a),b:mean(b),d,z,na:a.length,nb:b.length}};
  const sA=sri(N,e.start,Math.min(bw,30),4),sB=sri(N,end,e.days,4);
- return {nB:bef.length,nD:dur.length,lat:stat(x=>x.lat,3),dur:stat(x=>x.dur,3),q:stat(x=>x.q,3),sri:sA&&sB?{a:sA.v,b:sB.v,d:sB.v-sA.v}:null,done:Date.now()>=end,dayN:Math.min(e.days,Math.floor((Date.now()-e.start)/D)+1)}}
+ return {nB:bef.length,nD:dur.length,lat:stat(x=>x.lat,3),dur:stat(x=>x.dur,3),q:stat(x=>x.q,3),snore:stat(x=>x.snd?x.snd.snore:null,3),sri:sA&&sB?{a:sA.v,b:sB.v,d:sB.v-sA.v}:null,done:Date.now()>=end,dayN:Math.min(e.days,Math.floor((Date.now()-e.start)/D)+1)}}
 function expVerdict(r){const L=[];const word=z=>z>=2?'clear':z>=1?'possible':null;
  const add=(st,good,txt)=>{if(!st)return;const w=word(st.z);L.push({w,good:w?good(st.d):null,t:txt(st)})};
  add(r.lat,d=>d<0,s=>`Falling asleep: ${Math.round(s.a)} → ${Math.round(s.b)} min`);
  add(r.dur,d=>d>0,s=>`Sleep: ${fmtD(s.a)} → ${fmtD(s.b)}`);
  add(r.q,d=>d>0,s=>`Morning rating: ${s.a.toFixed(1)} → ${s.b.toFixed(1)}`);
+ add(r.snore,d=>d<0,s=>`Snoring: ${Math.round(s.a)} → ${Math.round(s.b)} min a night`);
  if(r.sri)L.push({w:Math.abs(r.sri.d)>=8?'clear':Math.abs(r.sri.d)>=4?'possible':null,good:r.sri.d>0,t:`Regularity: ${r.sri.a} → ${r.sri.b}`});
  return L}
 // Pick the change most likely to help, from this person's own data. Skips anything tried in the last 60 days.
@@ -957,6 +1249,13 @@ function suggestExp(m){const tried=new Set((S.exps||[]).filter(e=>!e.del&&e.star
  const why=e=>[e.dl>=8?`${Math.round(e.dl)} min longer to fall asleep`:'',e.dq<=-.4?`mornings rated ${Math.abs(e.dq).toFixed(1)} lower`:''].filter(Boolean).join(' and ');
  [['Caffeine after 2pm','No caffeine after 2 pm'],['Alcohol','No alcohol'],['Screens in bed','No screens in the last hour'],['Late meal','Finish eating 3 hours before bed']].forEach(([t,n])=>{const e=fx(t);if(bad(e))C.push({n,s:(e.dl||0)+Math.max(0,-e.dq*20),why:`On nights noted “${t}” you had ${why(e)} (${e.n} nights).`})});
  const r=sri(m.N);if(!irregOff()&&((r&&r.v<78)||(m.sjl!=null&&Math.abs(m.sjl)>=1)))C.push({n:'Same wake time every day',s:r&&r.v<74?30:20,why:r&&r.v<78?`Your regularity is ${r.v}/100; a fixed wake time is the quickest way to raise it.`:`Your free-day sleep runs ${fmtD(Math.abs(m.sjl))} off your workdays.`});
+ {// Snore remedies, from nights tracked with listening on
+  const LS=m.N.filter(x=>x.snd).slice(-30),avg=LS.length>=7?mean(LS.slice(-14).map(x=>x.snd.snore)):0;
+  if(avg>=20){const al=LS.filter(x=>(x.tags||[]).includes('Alcohol')).map(x=>x.snd.snore),no=LS.filter(x=>!(x.tags||[]).includes('Alcohol')).map(x=>x.snd.snore);
+   if(al.length>=3&&no.length>=3&&mean(al)-mean(no)>=15)C.push({n:'No alcohol',s:avg/2+mean(al)-mean(no),why:`You snore about ${Math.round(mean(al)-mean(no))} min more on nights noted “Alcohol”. Two alcohol-free weeks show how much of your snoring it explains.`});
+   C.push({n:'Sleep on my side',s:avg/2,why:`You snore about ${Math.round(avg)} min a night. Snoring is often worst on your back; two weeks of side sleeping (a pillow behind you helps) shows whether it works for you.`});
+   C.push({n:'Nasal strips or spray',s:avg/3,why:`If your nose is often blocked, opening it can cut snoring. Nightwise compares your snoring minutes before and during.`});
+   if(NAT&&window.Android&&window.Android.setSnoreNudge&&!S.settings.nudge)C.push({n:'Snore nudges',s:avg/2.5,why:`Turn on “Nudge me when I snore” when you start tracking: a short buzz often makes you shift position without waking. Two weeks shows whether your snoring minutes drop.`})}}
  if(m.lat*60>=25)C.push({n:'Wind-down routine every night',s:m.lat*60-10,why:`You usually take ${Math.round(m.lat*60)} min to fall asleep; a regular 30-minute wind-down often shortens that.`});
  [['Morning sunlight','Daylight walk within an hour of waking'],['Exercise','Exercise before 6 pm']].forEach(([t,n])=>{const e=fx(t);if(good(e))C.push({n,s:12,why:`Nights after “${t}” already look better (${e.n} nights); doing it every day shows how much it helps.`})});
  if(!C.length&&m.msfsc!=null&&m.msfsc-12>=5&&m.alarmCut>.5)C.push({n:'Daylight walk within an hour of waking',s:10,why:'Your body clock runs late for your alarm; morning daylight is the strongest way to move it earlier.'});
@@ -997,6 +1296,15 @@ function insights0(m){const L=[];const N=m.N;
  if(!irregOff()){const r=sri(N),r0=N.length?sri(N,N[N.length-1].wake-30*864e5):null;if(r){const d=r0?r.v-r0.v:0;
   L.push(r.v<74?{w:1,t:`Sleep regularity is ${r.v}/100, at the irregular end (in a large UK study the middle half of adults scored 74–86). Regularity predicted long-term health better than sleep length there. Fixing your wake time, even on free days, lifts it fastest.`}
    :{t:`Sleep regularity: ${r.v}/100 (${sriWord(r.v)}; the middle half of adults score 74–86).${Math.abs(d)>=5?` That's ${Math.abs(d)} points ${d>0?'better':'worse'} than the month before.`:''}`})}}
+ {// Snoring and night sounds, from nights tracked with listening on.
+  const LS=N.filter(x=>x.snd).slice(-60);if(LS.length>=5){const last=LS.slice(-14),avg=mean(last.map(x=>x.snd.snore)),long=last.filter(x=>x.snd.snore>=30).length,tg={};
+   LS.forEach(x=>(x.tags||[]).forEach(t=>{if(t!=='Travel')(tg[t]=tg[t]||[]).push(x.snd.snore)}));
+   const base=t=>LS.filter(x=>!(x.tags||[]).includes(t)).map(x=>x.snd.snore),worst=Object.entries(tg).filter(([t,a])=>a.length>=3&&base(t).length>=3).map(([t,a])=>({t,d:mean(a)-mean(base(t)),n:a.length})).filter(o=>o.d>=15).sort((a,b)=>b.d-a.d)[0];
+   L.push({w:avg>=60?1:0,t:avg<5?`Snoring: barely any heard on your last ${last.length} nights with sound data.`:`Snoring: about ${fmtD(avg/60)} a night on average (last ${last.length} nights with sound data)${long?`, 30 min or more on ${long}`:''}.${worst?` On nights noted “${worst.t}” you snore about ${fmtD(worst.d/60)} more (${worst.n} nights).`:''}${avg>=60?' Regular long snoring can be a sign of sleep apnoea, which is worth raising with a doctor, especially if you wake unrefreshed.':''}`});
+   const cg=last.filter(x=>x.snd.cough>=3).length,tk=last.filter(x=>x.snd.talk).length;
+   if(cg>=4)L.push({t:`Coughing was heard on ${cg} of your last ${last.length} nights with sound data. If it keeps up, it’s worth checking with a doctor.`});
+   if(tk>=3)L.push({t:`You talked in your sleep on ${tk} of your last ${last.length} nights with sound data. Recordings are in each night’s details.`})}}
+ if(m.restricted)L.push({w:1,t:`Your lie-ins run ${fmtD(m.frM-m.wkM)} longer than your work nights (${fmtD(m.wkM)} vs ${fmtD(m.frM)}). That’s catch-up sleep: you’re likely short on workdays, and your real need is probably between the two, around ${fmtD(m.need)}. A few weeks of earlier workday bedtimes will show where it settles.`});
  if(m.fitR!=null)L.push({t:m.fitR>.35?`Your ${m.chk} energy check-ins match the predicted curve well (r = ${m.fitR.toFixed(2)}), so the curve has been tuned ${Math.abs(m.delta)<.1?'and needed no shift':`${fmtD(Math.abs(m.delta))} ${m.delta>0?'later':'earlier'}`}.`:`Your ${m.chk} check-ins don't line up neatly with the curve yet (r = ${m.fitR.toFixed(2)}). More check-ins at different times of day will sharpen it.`});
  return L}
 
@@ -1017,7 +1325,7 @@ function drawDial(m){let g='';
  m.N.slice(-7).reverse().forEach((x,i)=>{const r=104-i*9;const col=x.q==null?'#93a7aa':x.q>=4?'#5cb6a8':x.q>=3?'#c9c2a8':'#e2725b';g+=`<path d="${arc(r,offH(x.bed,x.tzo),offH(x.wake,x.tzo))}" stroke="${col}" stroke-width="5" stroke-linecap="round" fill="none" opacity="${(1-i*.09).toFixed(2)}"/>`});
  // now marker
  const nh=locH(Date.now());const [nx,ny]=P(160,160,150,nh);g+=`<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="6" fill="#ff8d6a" stroke="#0b1418" stroke-width="2"/>`;
- g+=`<text x="160" y="150" text-anchor="middle" font-size="12" fill="#93a7aa" font-family="Figtree">${m.n?'Last '+Math.min(7,m.n)+' nights inside':'Your nights will orbit here'}</text>`;
+ g+=`<text x="160" y="150" text-anchor="middle" font-size="12" fill="#93a7aa" font-family="Figtree">${m.n?(m.n===1?'Your first night inside':'Last '+Math.min(7,m.n)+' nights inside'):'Your nights will orbit here'}</text>`;
  g+=`<text x="160" y="174" text-anchor="middle" font-size="20" fill="#f2ead0" font-family="Sora" font-weight="600">${esc(fmtD(m.need))}</text>`;
  g+=`<text x="160" y="192" text-anchor="middle" font-size="12" fill="#93a7aa" font-family="Figtree">sleep need</text>`;
  $('#dial').innerHTML=g}
@@ -1059,12 +1367,13 @@ function drawGrowth(m){const prog=Math.min(1,(Math.min(m.n,30)/30)*.6+(Math.min(
 function drawTonight(m){drawDial(m);
  $('#planLbl').textContent=m.stepped?"Tonight's step toward your ideal bedtime":"Tonight's target bedtime";
  $('#bedBig').textContent=fmtN(m.bedTarget);
- $('#wakeLine').innerHTML=`Wake ${esc(fmtN(m.wake))}${m.wakeSrc==='fixed'?' (fixed)':m.wakeSrc==='set'?' ('+esc(m.wakeLbl)+' alarm)':m.wakeSrc==='alarm'?' (your usual alarm on '+m.planDow+')':' (natural)'} · ${m.stepped?`ideal ${esc(fmtN(m.bedIdeal))}, moving 20 min at a time`:`lights out by ${esc(fmtN(m.onset))}`}`;
+ $('#wakeLine').innerHTML=`Wake ${esc(fmtN(m.wake))}${m.wakeSrc==='fixed'?' (fixed)':m.wakeSrc==='shift'?' (shift plan)':m.wakeSrc==='set'?' ('+esc(m.wakeLbl)+' alarm)':m.wakeSrc==='alarm'?' (your usual alarm on '+m.planDow+')':' (natural)'} · ${m.stepped?`ideal ${esc(fmtN(m.bedIdeal))}, moving 20 min at a time`:`lights out by ${esc(fmtN(m.onset))}`}`;
  const ch=m.msfsc!=null&&m.chronoSrc!=='default'?chronoName(m.msfsc-12):'Learning…';
  $('#stats').innerHTML=`<div class="stat"><span class="lbl">Sleep need</span><b>${fmtD(m.need)}</b>${confTag(m.needConf,m.needErr)}</div>
  <div class="stat"><span class="lbl">Sleep debt</span><b style="color:${m.debt>5?'var(--dawn)':'inherit'}">${m.debtN?fmtD(m.debt):'—'}</b><span class="tag">last 14 days</span></div>
  <div class="stat"><span class="lbl">Body clock</span><b style="font-size:18px">${esc(ch)}</b>${confTag(m.chronoConf,m.chronoErr)}</div>
- <div class="stat"><span class="lbl">Consistency</span><b>${m.consist!=null?'±'+Math.round(m.consist)+' min':'—'}</b><span class="tag">mid-sleep spread</span></div>`;
+ ${(()=>{const L=m.N[m.N.length-1],q=L&&qualities(m).get(L.id),fresh=L&&Date.now()-L.wake<36*H;if(!q||!fresh)return `<div class="stat"><span class="lbl">Consistency</span><b>${m.consist!=null?'±'+Math.round(m.consist)+' min':'—'}</b><span class="tag">mid-sleep spread</span></div>`;
+  return `<div class="stat" title="Duration ${q.parts.dur} · continuity ${q.parts.cont} · timing ${q.parts.tim} · regularity ${q.parts.reg}"><span class="lbl">Last night</span><b style="color:${qCol(q.s)}">${q.s}%</b><span class="tag">sleep quality</span></div>`})()}`;
  const ns=NAT?natState():null;
  $('#quick').innerHTML=ns&&ns.active&&ns.stoppedAt?`<span class="small muted">Your night is recorded (${esc(fmtC(locH(ns.start)))} to ${esc(fmtC(locH(ns.stoppedAt)))})</span><button class="btn warm" id="qStop">Review and save it</button>`:ns&&ns.active?`<span class="small muted">Tracking since ${esc(fmtC(locH(ns.start)))}${ns.alarmEnd?` · alarm ${esc(fmtC(locH(ns.alarmEnd)))}`:''}</span><button class="btn warm" id="qStop">I'm awake, stop tracking</button>`:NAT&&!S.active?`<button class="btn pri" id="qTrack">Start sleep tracking</button><button class="btn" id="qLog">Log a night</button>`:S.active?`<span class="small muted">In bed since ${esc(fmtC(locH(S.active)))}</span><button class="btn warm" id="qWake">I'm awake, log it</button><button class="btn ghost" id="qCancel">Cancel</button>`:`<button class="btn pri" id="qBed">Going to bed now</button><button class="btn" id="qLog">Log a night</button>`;
  $('#curveTag').innerHTML=m.fitR!=null&&m.fitR>.35?'<span class="tag learned" style="padding:0">tuned to you</span>':'from your sleep timing';
@@ -1094,7 +1403,7 @@ function drawRhythm(m){drawAcc(m);
  const c=m.msfsc!=null?m.msfsc-12:null;
  $('#chronoCard').innerHTML=`<h3>Body-clock type ${confTag(m.chronoConf,m.chronoErr)}</h3><div class="big" style="font-size:30px;margin:6px 0">${esc(c!=null&&m.chronoSrc!=='default'?chronoName(c):'Still learning')}</div>
  <table><tr><td>Natural mid-sleep</td><td class="n">${m.msfsc!=null?fmtN(m.msfsc):'—'}</td></tr><tr><td>Mid-sleep, alarm nights</td><td class="n">${m.msw!=null?fmtN(m.msw):'—'}</td></tr><tr><td>Mid-sleep, free nights</td><td class="n">${m.msf!=null?fmtN(m.msf):'—'}</td></tr><tr><td>Social jetlag</td><td class="n">${m.sjl!=null?fmtD(Math.abs(m.sjl)):'—'}</td></tr></table>
- <p class="small muted" style="margin:10px 0 0">${m.free} alarm-free and ${m.work} alarm nights in the last few months.${m.chronoConf==='answers'?' Based on your setup answers until alarm-free nights come in.':m.chronoConf==='learning'?' A few more alarm-free nights will firm this up.':''}</p>`;
+ <p class="small muted" style="margin:10px 0 0">${m.free} alarm-free night${m.free===1?'':'s'} and ${m.work} alarm night${m.work===1?'':'s'} in the last few months.${m.chronoConf==='answers'?' Based on your setup answers until alarm-free nights come in.':m.chronoConf==='learning'?' A few more alarm-free nights will firm this up.':''}</p>`;
  $('#needCard').innerHTML=`<h3>Sleep need ${confTag(m.needConf,m.needErr)}</h3><div class="big" style="font-size:30px;margin:6px 0">${fmtD(m.need)}</div>
  <p class="small" style="margin:0 0 8px">${m.needSrc==='learned'?[m.fitN?`Your best-rated days follow about ${fmtD(m.fitN.c)} asleep (${m.r} rated nights).`:'',m.freeNeed!=null?`On ${m.frN} alarm-free nights when you weren't short of sleep, you slept a median ${fmtD(m.freeNeed)}${m.freeSd!=null?` (give or take ${Math.round(m.freeSd*60)} min)`:''}.`:''].filter(Boolean).join(' ')+' The estimate firms up with every night like these.'+(m.setAside?` ${m.setAside} night${m.setAside>1?'s':''} marked Unwell or Stressed (or just after being unwell) ${m.setAside>1?'were':'was'} set aside, so illness doesn't inflate it.`:''):m.needSrc==='answers'?'From your setup answers. Rated mornings and alarm-free nights will refine it.':'Most adults need 7–9 hours. Rate how you feel on a few mornings, or log some alarm-free nights, and this becomes yours.'}</p>
  <table>${m.bestBed?`<tr><td>Your best bedtime<div class="small muted">from ${m.bestBed.n} rated days${Math.abs(m.bedPull)>=1/12?`; the plan moves ${fmtD(Math.abs(m.bedPull))} ${m.bedPull<0?'earlier':'later'} to match`:''}</div></td><td class="n">${fmtN(m.bestBed.lo)}–${fmtN(m.bestBed.hi)}</td></tr>`:''}<tr><td>Average sleep, last 14</td><td class="n">${m.n?fmtD(mean(m.N.slice(-14).map(x=>x.dur))):'—'}</td></tr><tr><td>Time to fall asleep</td><td class="n">${Math.round(m.lat*60)} min</td></tr><tr><td>Sleep efficiency</td><td class="n" style="color:${m.se!=null&&m.se<85?'var(--dawn)':'inherit'}">${m.se!=null?m.se+'%':'—'}</td></tr><tr><td>Sleep debt</td><td class="n">${m.debtN?fmtD(m.debt):'—'}</td></tr></table>`;
@@ -1108,16 +1417,28 @@ function drawRhythm(m){drawAcc(m);
  <p class="small muted" style="margin:10px 0 0">${m.gap<0?'Help it along with bright light soon after waking and dim, warm light in the evening.':'Help it along with evening light and avoiding very bright mornings for a few days.'} The plan updates as you log.</p>`:`<p style="margin:0">${m.n>=3?`You're within 30 minutes of your ideal bedtime (${fmtN(m.bedIdeal)}). Hold it steady; consistency now matters more than any further shift.`:'Once you\'ve logged 3+ nights, this shows a step-by-step plan to move your bedtime toward the window that suits your body.'}</p>`}`;
  const on=m.bedTarget+m.lat;$('#cycleCard').innerHTML=`<h3>Wake on a cycle boundary</h3><p class="muted small" style="margin:0 0 10px">Sleep runs in roughly 90-minute cycles. If you're asleep by ${fmtN(on)}, waking at one of these tends to feel less groggy:</p>
  <div class="row">${[4,5,6].map(k=>`<span class="tag" style="font-size:15px;padding:6px 12px;${Math.abs(on+k*1.5-m.wake)<.5?'outline:1px solid var(--sea)':''}">${k} cycles · <b style="color:var(--ink)">${fmtN(on+k*1.5)}</b></span>`).join('')}</div>`;
- $('#fixedWake').value=S.settings.fixedWake||'';
+ $('#fixedWake').value=S.settings.fixedWake||'';$('#fixedDays').value=S.settings.fixedDays==='work'?'work':'all';
  const fx=tagEffects(m.N);$('#tagTable').innerHTML=fx.length?`<table class="stack"><thead><tr><th>Note</th><th>Nights</th><th>Fall asleep</th><th>Sleep</th><th>Day rating</th></tr></thead><tbody>${fx.map(e=>`<tr><td>${esc(e.t)}</td><td class="n">${e.n}</td><td class="n">${e.dl>=0?'+':'−'}${Math.round(Math.abs(e.dl))} min</td><td class="n">${e.dd>=0?'+':'−'}${fmtD(Math.abs(e.dd))}</td><td class="n" style="color:${e.dq<-.3?'var(--dawn)':e.dq>.3?'var(--sea)':'inherit'}">${Math.abs(e.dq)<.05?'0.0':(e.dq>0?'+':'−')+Math.abs(e.dq).toFixed(1)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:0">Add sleep notes when you log, and patterns will appear here.</p>';
  $('#insAll').innerHTML=(()=>{const I=insights(m),li=i=>`<li class="${i.w?'warn':''}">${i.t}</li>`,top=[...I.filter(i=>i.w),...I.filter(i=>!i.w)].slice(0,6),rest=I.filter(i=>!top.includes(i));$('#insMore').classList.toggle('hide',!rest.length);$('#insMoreT').textContent=`Show ${rest.length} more`;$('#insRest').innerHTML=rest.map(li).join('');return top.map(li).join('')})()}
 let shown=30;
 function drawBackups(){if(!NAT||!window.Android.listBackups){$('#abCard').classList.add('hide');return}let L=[];try{L=JSON.parse(window.Android.listBackups())}catch(e){}$('#abCard').classList.remove('hide');
  $('#abList').innerHTML=L.length?L.slice(0,7).map(b=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(b.name.replace('nightwise-','').replace('.json',''))} <span class="small muted">${Math.max(1,Math.round(b.size/1024))} KB</span></span><button class="btn" data-restore="${esc(b.name)}">Restore</button></div>`).join(''):'<p class="small muted" style="margin:0">The first backup is made after your next change.</p>'}
+/* ---------- nightly sleep quality % (like Sleep Cycle's headline number, but with its parts shown) ---------- */
+// Duration vs your learned need 40% · continuity (time to fall asleep, wake-ups, restlessness) 25% ·
+// timing vs your body clock's ideal (first hour free) 20% · regularity vs the previous week's usual bedtime 15%.
+function qualities(m){return bySig('Q'+JSON.stringify((window.__NWP||{}).qw||0)+m.need.toFixed(2)+(m.idealMid||0).toFixed(2),m.N,N=>{const out=new Map(),lin=(v,good,bad)=>clamp((bad-v)/(bad-good),0,1);
+ N.forEach((x,i)=>{if(x.dur<3)return;const prev=N.slice(Math.max(0,i-7),i).filter(y=>!y.travel);
+  const dur=x.dur>=m.need?lin(x.dur-m.need,1.5,3.5):lin(m.need-x.dur,.25,3);
+  const cont=(lin(x.lat||0,15,60)+lin(x.ups||0,0,4)+(x.restless!=null?lin(x.restless,10,45):lin(x.ups||0,0,4)))/3;
+  const tim=x.travel?1:lin(Math.abs(x.mid-m.idealMid),1,3);
+  const med=a=>{const b=[...a].sort((p,q)=>p-q);return b[b.length>>1]},reg=prev.length>=3?lin(Math.abs(x.bedH-med(prev.map(y=>y.bedH))),.5,2):1;
+  const parts={dur:Math.round(dur*100),cont:Math.round(cont*100),tim:Math.round(tim*100),reg:Math.round(reg*100)};
+  const qw=(window.__NWP||{}).qw||[.4,.25,.2,.15];out.set(x.id,{s:Math.round(qw[0]*parts.dur+qw[1]*parts.cont+qw[2]*parts.tim+qw[3]*parts.reg),parts})});return out})}
+const qCol=v=>v>=80?'#5cb6a8':v>=60?'#c9c2a8':'#e2725b';
 function drawJournal(m){drawBackups();$('#moreBtn').classList.toggle('hide',m.N.length<=shown);$('#actoCount').textContent=m.N.length>30?`Showing ${Math.min(shown,m.N.length)} of ${m.N.length} nights`:'';const lo=6,span=20,pos=h=>((h<lo?h+24:h)-lo)/span*100;
- const ib=pos(m.bedIdeal),iw=pos(m.wake);
+ const ib=pos(m.bedIdeal),iw=pos(m.wake),Q=qualities(m);
  $('#acto').innerHTML=m.N.length?m.N.slice(-shown).reverse().map(x=>{const a=pos(x.bedH),b=pos(x.wakeH);const col=x.q==null?'#93a7aa':x.q>=4?'#5cb6a8':x.q>=3?'#c9c2a8':'#e2725b';const d=new Date(x.wake);
- return `<button class="ar" data-id="${esc(x.id)}" aria-label="Edit night of ${esc(d.toDateString())}"><span>${fmtDate(d,{weekday:'short',day:'numeric'})}${x.alarm?'':' ☾'}${x.mv?' ·':''}</span><span class="tr"><span class="ideal" style="left:${ib}%;width:${Math.max(0,iw-ib)}%"></span><i style="left:${a}%;width:${Math.max(1,b-a)}%;background:${col}"></i></span></button>`}).join(''):'<p class="muted">No nights yet.</p>';
+ return `<button class="ar" data-id="${esc(x.id)}" aria-label="Edit night of ${esc(d.toDateString())}"><span>${fmtDate(d,{weekday:'short',day:'numeric'})}${x.alarm?'':' ☾'}${x.mv?' ·':''}</span><span class="tr"><span class="ideal" style="left:${ib}%;width:${Math.max(0,iw-ib)}%"></span><i style="left:${a}%;width:${Math.max(1,b-a)}%;background:${col}"></i></span><span class="qv" style="color:${Q.has(x.id)?qCol(Q.get(x.id).s):'inherit'}" aria-label="Sleep quality">${Q.has(x.id)?Q.get(x.id).s+'%':''}</span></button>`}).join(''):'<p class="muted">No nights yet.</p>';
  $('#dataNote').textContent=`${S.nights.length} nights and ${S.checks.length} check-ins. ${dbCol?'Saved privately to your Claude account, so it follows you between devices.':'Saved in this browser only.'} ☾ marks an alarm-free night; colour shows how the next day went.`}
 let trendAll=false;
 function drawTrend(m){const N=m.N;if(N.length<20||N[N.length-1].wake-N[0].wake<75*D){$('#trendCard').classList.add('hide');return}$('#trendCard').classList.remove('hide');
@@ -1128,14 +1449,16 @@ function drawTrend(m){const N=m.N;if(N.length<20||N[N.length-1].wake-N[0].wake<7
 // Draw only the tab on screen; other tabs redraw when opened.
 let curTab='tonight';const dirty=new Set();
 const TAB={tonight:m=>{drawNews();drawQuick(m);drawTz();drawRecap(m);drawDow(m);layoutTonight();drawShift(m);drawToday(m);drawRoutine(m);const w=weekly(m);$('#weekCard').innerHTML=w;$('#weekCard').classList.toggle('hide',!w);drawTonight(m)},
- rhythm:m=>{drawShift(m);drawFlow(m);drawTrend(m);drawRhythm(m);drawPhone(m)},alarms:m=>drawAlarms(m),journal:m=>{drawPhone(m);drawExp(m);drawJournal(m)},log:()=>{}};
+ rhythm:m=>{drawProfile(m);drawTypePlan(m);drawApnea(m);drawQTrend(m);drawShift(m);drawFlow(m);drawTrend(m);drawRhythm(m);drawPhone(m)},alarms:m=>drawAlarms(m),journal:m=>{drawPhone(m);drawExp(m);drawJournal(m)},log:()=>{}};
 function drawTab(t){if(!M)return;TAB[t](M);dirty.delete(t)}
 function refresh(){M=build();syncAlarms(M);syncNative(M);['tonight','rhythm','alarms','journal'].forEach(t=>dirty.add(t));drawTab(curTab);
  $('#sampleBanner').classList.toggle('hide',!S.sample);$('#welcome').classList.toggle('hide',S.nights.length>0)}
 
 /* ---------- form ---------- */
-let editId=null,fMood=0,fEnergy=0,fTags=new Set(),fMv=null,fRest=null;
-function scale(el,get,set){el.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-pressed="${get()===i}" title="${MOODS[i]}" aria-label="${i}: ${MOODS[i]}">${i}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;set(get()===v?0:v);scale(el,get,set)}}
+let editId=null,fMood=0,fEnergy=0,fTags=new Set(),fMv=null,fRest=null,fSnd=null;
+// Wake-up mood faces map to the same 1–5 rating (like Sleep Cycle's wake-up mood).
+const FACES=['','😫','😕','😐','🙂','😄'];
+function scale(el,get,set,faces){el.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-pressed="${get()===i}" title="${MOODS[i]}" aria-label="${i}: ${MOODS[i]}"${faces?' style="font-size:22px"':''}>${faces?FACES[i]:i}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;set(get()===v?0:v);scale(el,get,set,faces)}}
 function chipsDraw(){$('#fTags').innerHTML=TAGS.map(t=>`<button type="button" aria-pressed="${fTags.has(t)}">${esc(t)}</button>`).join('')}
 $('#fTags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent;fTags.has(t)?fTags.delete(t):fTags.add(t);chipsDraw()};
 // A night logged in another time zone is shown and edited in that zone's clock.
@@ -1148,19 +1471,23 @@ function formFill(n){editId=n?n.id:null;const now=Date.now();
  $('#fLat').value=String(n?n.lat:15);if(!$('#fLat').value)$('#fLat').value='15';$('#fUps').value=n?n.ups||0:0;$('#fAlarm').checked=n?!!n.alarm:(alarms().length?alarms().some(a=>{const t=nextOcc(Object.assign({},a,{on:true}),midnight(Date.now())-6*H,M);return t&&ymd(new Date(t))===ymd(new Date())&&locH(t)<13}):true);
  fMood=n?n.mood||0:0;fEnergy=n?n.energy||0:0;fTags=new Set(n?n.tags||[]:[]);$('#fNote').value=n?n.note||'':'';
  scale($('#fMood'),()=>fMood,v=>fMood=v);scale($('#fEnergy'),()=>fEnergy,v=>fEnergy=v);chipsDraw();
- fMv=n&&n.mv?n.mv:null;fRest=n&&n.restless!=null?n.restless:null;showGraph(n);$('#formTitle').textContent=n?'Edit night':'Log a night';$('#fDel').classList.toggle('hide',!n)}
+ fMv=n&&n.mv?n.mv:null;fRest=n&&n.restless!=null?n.restless:null;fSnd=n&&n.snd?n.snd:null;showGraph(n);$('#formTitle').textContent=n?'Edit night':'Log a night';$('#fDel').classList.toggle('hide',!n)}
 const hmFromN=h=>{const c=((h+12)%24+24)%24;const hh=Math.floor(c),mm=Math.round((c-hh)*60)%60;return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
 $('#form').onsubmit=e=>{e.preventDefault();const [Y,Mo,Dd]=$('#fDate').value.split('-').map(Number);const [wh,wm]=$('#fWake').value.split(':').map(Number),[bh,bm]=$('#fBed').value.split(':').map(Number);
  const Z=(h,mi)=>fTzo!=null&&editId?Date.UTC(Y,Mo-1,Dd,h,mi)-fTzo*6e4:new Date(Y,Mo-1,Dd,h,mi).getTime();const wake=Z(wh,wm);let bed=Z(bh,bm);if(bed>=wake)bed-=D;
  if((wake-bed)/H>18){toast('That is over 18 hours in bed. Check the times.');return}
- const rec={id:editId||('n'+wake.toString(36)+Math.random().toString(36).slice(2,6)),bed,wake,lat:+$('#fLat').value,ups:clamp(+$('#fUps').value||0,0,20),alarm:$('#fAlarm').checked,mood:fMood||null,energy:fEnergy||null,tags:[...fTags],note:$('#fNote').value.slice(0,400)};if(fMv){rec.mv=fMv;rec.restless=fRest}
- const old=editId&&S.nights.find(x=>x.id===editId);if(old){if(old.tzo!=null)rec.tzo=old.tzo;['src','scq','reg','hr','steps','mph','snore','temp','city','origin','deep','rem','light'].forEach(k=>{if(old[k]!=null)rec[k]=old[k]});if(old.asleep&&old.bed===bed&&old.wake===wake)rec.asleep=old.asleep}
+ const rec={id:editId||('n'+wake.toString(36)+Math.random().toString(36).slice(2,6)),bed,wake,lat:+$('#fLat').value,ups:clamp(+$('#fUps').value||0,0,20),alarm:$('#fAlarm').checked,mood:fMood||null,energy:fEnergy||null,tags:[...fTags],note:$('#fNote').value.slice(0,400)};if(fMv){rec.mv=fMv;rec.restless=fRest}if(fSnd)rec.snd=fSnd;
+ const old=editId&&S.nights.find(x=>x.id===editId);if(old){if(old.tzo!=null)rec.tzo=old.tzo;['src','scq','reg','hr','steps','mph','snore','asleep','temp','city','origin','deep','rem','light','awake'].forEach(k=>{if(old[k]!=null)rec[k]=old[k]});if(old.asleep&&old.bed===bed&&old.wake===wake)rec.asleep=old.asleep}
  if((wake-bed)/H<3&&!editId){S.naps=S.naps||{};const k=ymd(new Date(wake));S.naps[k]=(S.naps[k]||0)+Math.round((wake-bed)/6e4);const ks=Object.keys(S.naps).sort();if(ks.length>400)ks.slice(0,ks.length-400).forEach(x=>delete S.naps[x]);
   if(S.sample){S.nights=[];S.checks=[];S.sample=false}save();toast('Saved as a nap. It counts as a "Nap" note on tonight\'s sleep.');formFill(null);show('tonight');return}
  const dup=S.nights.find(x=>x.id!==rec.id&&ymd(new Date(x.wake))===ymd(new Date(wake)));
- if(S.sample){S.nights=[];S.checks=[];S.sample=false;toast('Sample data cleared: this is your first real night')}rec.mt=Date.now();if(dup)forget([dup.id]);S.nights=S.nights.filter(x=>x.id!==rec.id&&x!==dup);S.nights.push(rec);if(NAT&&S.settings.hcWrite&&rec.mv){try{window.Android.hcWrite(rec.bed,rec.wake,rec.id)}catch(e){}}S.active=null;save();toast(editId?'Night updated':'Night saved. The model has updated.');formFill(null);show('tonight')};
+ if(S.sample){S.nights=[];S.checks=[];S.sample=false;toast('Sample data cleared: this is your first real night')}rec.mt=Date.now();if(dup)forget([dup.id]);S.nights=S.nights.filter(x=>x.id!==rec.id&&x!==dup);S.nights.push(rec);if(NAT&&S.settings.hcWrite&&rec.mv){try{window.Android.hcWriteStages?window.Android.hcWriteStages(rec.bed,rec.wake,rec.id,JSON.stringify(hcStages(rec))):window.Android.hcWrite(rec.bed,rec.wake,rec.id)}catch(e){}}S.active=null;save();toast(editId?'Night updated':'Night saved. The model has updated.');formFill(null);show('tonight')};
 $('#fDel').onclick=()=>ask('Delete this night?','It will be removed from your history and the model.',()=>{forget([editId]);S.nights=S.nights.filter(x=>x.id!==editId);save();formFill(null);show('journal')});
 $('#fReset').onclick=()=>formFill(null);
+$('#sndDelAll').onclick=()=>ask('Delete all recordings?','Every saved clip is removed from this phone. Snoring minutes and counts stay.',()=>{try{window.Android.deleteAllClips()}catch(e){}S.nights.forEach(x=>{if(x.snd&&x.snd.clips&&x.snd.clips.length){x.snd={...x.snd,clips:[]};x.mt=Date.now()}});save();toast('Recordings deleted')});
+$('#fGraph').addEventListener('click',e=>{const b=e.target.closest('[data-clipdel]');if(!b||!fSnd)return;const f=b.dataset.clipdel;
+ ask('Delete this recording?','It is removed from this phone. The night’s sound summary stays.',()=>{try{window.Android.deleteClip(fSnd.dir,f)}catch(x){}fSnd={...fSnd,clips:fSnd.clips.filter(c=>c.f!==f)};
+  const n=editId&&S.nights.find(x=>x.id===editId);if(n&&n.snd){n.snd=fSnd;n.mt=Date.now();save()}showGraph({mv:fMv,restless:fRest,snd:fSnd})})});
 
 /* ---------- actions ---------- */
 function show(t){curTab=t;if(dirty.has(t))drawTab(t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['tonight','log','rhythm','alarms','journal'].forEach(s=>$('#'+s).classList.toggle('hide',s!==t));if(t==='tonight')requestAnimationFrame(()=>M&&drawCurve(M));if(t==='rhythm')requestAnimationFrame(()=>M&&drawFlow(M));scrollTo({top:0})}
@@ -1169,17 +1496,17 @@ $('#quick').onclick=e=>{const id=e.target.id;
  if(id==='qTrack'){openTrack();return}
  if(id==='qStop'){let sess=null;try{sess=JSON.parse(window.Android.stopTracking())}catch(err){}const a=sess&&sess.start?analyzeMotion(sess):null;formFill(null);
   if(sess&&sess.start){$('#fDate').value=ymd(new Date(sess.end));$('#fBed').value=hm(sess.start);$('#fWake').value=hm(sess.end);$('#fAlarm').checked=!!sess.alarmEnd}
-  if(a){fMv=a.mv;fRest=a.restless;const opts=[5,15,30,45,60,90];$('#fLat').value=String(opts.reduce((b,o)=>Math.abs(o-a.lat)<Math.abs(b-a.lat)?o:b,15));$('#fUps').value=a.ups;showGraph({mv:a.mv,restless:a.restless});toast('Tracked night loaded. Add how you feel and save.')}
+  if(a){fMv=a.mv;fRest=a.restless;fSnd=a.snd||null;const opts=[5,15,30,45,60,90];$('#fLat').value=String(opts.reduce((b,o)=>Math.abs(o-a.lat)<Math.abs(b-a.lat)?o:b,15));$('#fUps').value=a.ups;showGraph({mv:a.mv,restless:a.restless,snd:a.snd});toast('Tracked night loaded. Add how you feel and save.')}
   else if(sess&&sess.start)toast('Too little motion data to map this night; times are filled in.');
   refresh();show('log');return}if(id==='qBed'){S.active=Date.now();save();toast('Sleep well. Tap “I\'m awake” in the morning.')}else if(id==='qCancel'){S.active=null;save()}else if(id==='qWake'||id==='qLog'){formFill(null);show('log')}};
 scale($('#checkScale'),()=>0,v=>{if(!v)return;S.checks.push({t:Date.now(),e:v});if(S.checks.length>3000)S.checks=S.checks.slice(-3000);save();toast('Energy check-in saved')});
 $('#acto').onclick=e=>{const b=e.target.closest('.ar');if(!b)return;const n=S.nights.find(x=>x.id===b.dataset.id);if(n){formFill(n);show('log')}};
-$('#saveWake').onclick=()=>{S.settings.fixedWake=$('#fixedWake').value||'';save();toast(S.settings.fixedWake?'Plan now builds back from your wake time':'Cleared')};
-$('#clearWake').onclick=()=>{S.settings.fixedWake='';save()};
+$('#saveWake').onclick=()=>{S.settings.fixedWake=$('#fixedWake').value||'';S.settings.fixedDays=$('#fixedDays').value;save();toast(S.settings.fixedWake?'Plan now builds back from your wake time':'Cleared')};
+$('#clearWake').onclick=()=>{S.settings.fixedWake='';save()};$('#fixedDays').onchange=()=>{if(S.settings.fixedWake){S.settings.fixedDays=$('#fixedDays').value;save()}};
 $('#exportBtn').onclick=async()=>{const txt=JSON.stringify({nights:S.nights,checks:S.checks,settings:S.settings,routine:S.routine||{},alarms:S.alarms||[],seed:S.seed||null,naps:S.naps||{},exps:S.exps||[]});if(NAT){try{window.Android.share(txt);return}catch(e){}}const io=$('#io');io.classList.remove('hide');io.value=txt;try{await navigator.clipboard.writeText(txt);toast('Backup copied')}catch(e){io.select();toast('Select and copy the text below')}};
 $('#importBtn').onclick=()=>{const io=$('#io');if(io.classList.contains('hide')||!io.value.trim()){io.classList.remove('hide');io.value='';io.focus();return}
- try{const j=JSON.parse(io.value);if(!Array.isArray(j.nights))throw 0;const ok=j.nights.filter(n=>n&&isFinite(n.bed)&&isFinite(n.wake)&&n.wake>n.bed).map(n=>({id:String(n.id||('n'+n.wake)),bed:+n.bed,wake:+n.wake,lat:+n.lat||0,ups:+n.ups||0,alarm:!!n.alarm,mood:n.mood?clamp(+n.mood,1,5):null,energy:n.energy?clamp(+n.energy,1,5):null,tags:Array.isArray(n.tags)?n.tags.map(String).slice(0,20):[],note:String(n.note||'').slice(0,400),...(isFinite(n.tzo)&&Math.abs(n.tzo)<=900?{tzo:+n.tzo}:{}),...(n.src==='sleepcycle'||n.src==='hc'?{src:n.src}:{}),...(n.origin?{origin:String(n.origin).slice(0,40)}:{}),...Object.fromEntries(['scq','reg','hr','steps','mph','snore','asleep','temp','deep','rem','light'].filter(k=>isFinite(n[k])&&n[k]!==null).map(k=>[k,Math.round(+n[k])])),...(n.city?{city:String(n.city).slice(0,40)}:{}),...(n.mv&&Array.isArray(n.mv.v)?{mv:{t0:+n.mv.t0||0,step:+n.mv.step||5,v:n.mv.v.slice(0,400).map(v=>clamp(+v||0,0,100))},restless:n.restless!=null?clamp(+n.restless||0,0,100):null}:{})}));if(!ok.length)throw 0;
-  ask('Replace your data with this backup?',`${ok.length} nights will replace what's here now.`,()=>{S.nights=ok;S.checks=(Array.isArray(j.checks)?j.checks:[]).filter(c=>c&&isFinite(c.t)&&c.e>=1&&c.e<=5).map(c=>({t:+c.t,e:+c.e}));S.settings=cleanSettings(j.settings);if(j.routine&&typeof j.routine==='object'){S.routine={};Object.entries(j.routine).slice(-400).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(v))S.routine[k]=v.filter(Number.isInteger).slice(0,10)})}if(Array.isArray(j.alarms))S.alarms=j.alarms.slice(0,30).filter(a=>a&&Number.isInteger(a.h)&&Number.isInteger(a.m)).map(a=>({id:String(a.id||'a'+Math.random().toString(36).slice(2)),h:clamp(a.h,0,23),m:clamp(a.m,0,59),days:(Array.isArray(a.days)?a.days:[]).filter(d=>Number.isInteger(d)&&d>=0&&d<7),label:String(a.label||'').slice(0,40),on:!!a.on,win:[0,15,30,45].includes(a.win)?a.win:0,snooze:[0,5,9,15].includes(a.snooze)?a.snooze:9,snzMax:[0,1,2,3].includes(a.snzMax)?a.snzMax:0,chal:['none','math','math3'].includes(a.chal)?a.chal:'none',sound:a.sound==='loud'?'loud':'gentle',vib:a.vib!==false,follow:!!a.follow,check:!!a.check,soundUri:typeof a.soundUri==='string'&&/^content:\/\//.test(a.soundUri)?a.soundUri.slice(0,500):'',soundName:String(a.soundName||'').slice(0,60)}));
+ try{const j=JSON.parse(io.value);if(!Array.isArray(j.nights))throw 0;const ok=j.nights.filter(n=>n&&isFinite(n.bed)&&isFinite(n.wake)&&n.wake>n.bed).map(n=>({id:String(n.id||('n'+n.wake)),bed:+n.bed,wake:+n.wake,lat:+n.lat||0,ups:+n.ups||0,alarm:!!n.alarm,mood:n.mood?clamp(+n.mood,1,5):null,energy:n.energy?clamp(+n.energy,1,5):null,tags:Array.isArray(n.tags)?n.tags.map(String).slice(0,20):[],note:String(n.note||'').slice(0,400),...(isFinite(n.tzo)&&Math.abs(n.tzo)<=900?{tzo:+n.tzo}:{}),...(n.src==='sleepcycle'||n.src==='hc'?{src:n.src}:{}),...(n.origin?{origin:String(n.origin).slice(0,40)}:{}),...Object.fromEntries(['scq','reg','hr','steps','mph','snore','asleep','temp','deep','rem','light','awake'].filter(k=>isFinite(n[k])&&n[k]!==null).map(k=>[k,Math.round(+n[k])])),...(n.city?{city:String(n.city).slice(0,40)}:{}),...(n.mv&&Array.isArray(n.mv.v)?{mv:{t0:+n.mv.t0||0,step:+n.mv.step||5,v:n.mv.v.slice(0,400).map(v=>clamp(+v||0,0,100)),...(n.mv.heard?{heard:1}:{}),...(Array.isArray(n.mv.gap)?{gap:n.mv.gap.slice(0,400).map(v=>v?1:0)}:{})},restless:n.restless!=null?clamp(+n.restless||0,0,100):null}:{}),...(n.snd&&typeof n.snd==='object'?{snd:cleanSnd(n.snd)}:{})}));if(!ok.length)throw 0;
+  ask('Replace your data with this backup?',`${ok.length} nights will replace what's here now.`,()=>{S.nights=ok;S.checks=(Array.isArray(j.checks)?j.checks:[]).filter(c=>c&&isFinite(c.t)&&c.e>=1&&c.e<=5).map(c=>({t:+c.t,e:+c.e}));S.settings=cleanSettings(j.settings);if(j.routine&&typeof j.routine==='object'){S.routine={};Object.entries(j.routine).slice(-400).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(v))S.routine[k]=v.filter(Number.isInteger).slice(0,10)})}if(Array.isArray(j.alarms))S.alarms=j.alarms.slice(0,30).filter(a=>a&&Number.isInteger(a.h)&&Number.isInteger(a.m)).map(a=>({id:String(a.id||'a'+Math.random().toString(36).slice(2)),h:clamp(a.h,0,23),m:clamp(a.m,0,59),days:(Array.isArray(a.days)?a.days:[]).filter(d=>Number.isInteger(d)&&d>=0&&d<7),label:String(a.label||'').slice(0,40),on:!!a.on,win:[0,15,30,45].includes(a.win)?a.win:0,snooze:[0,5,9,15,-1].includes(a.snooze)?a.snooze:9,snzMax:[0,1,2,3].includes(a.snzMax)?a.snzMax:0,chal:['none','math','math3'].includes(a.chal)?a.chal:'none',sound:a.sound==='loud'?'loud':'gentle',vib:a.vib!==false,follow:!!a.follow,check:!!a.check,soundUri:typeof a.soundUri==='string'&&/^content:\/\//.test(a.soundUri)?a.soundUri.slice(0,500):'',soundName:String(a.soundName||'').slice(0,60)}));
   if(j.seed&&typeof j.seed==='object'){const z={};['workWake','msfsc','sdf','need'].forEach(k=>{if(isFinite(j.seed[k]))z[k]=+j.seed[k]});S.seed=z}
   if(j.naps&&typeof j.naps==='object'){S.naps={};Object.entries(j.naps).slice(-400).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&isFinite(v))S.naps[k]=clamp(Math.round(+v),0,600)})}
   S.exps=cleanExps(j.exps);S.sample=false;save();io.classList.add('hide');toast('Backup restored')})}catch(e){toast("That doesn't look like a Nightwise backup")}};
@@ -1251,6 +1578,8 @@ window.nwImportText=t=>{show('journal');startImport(t)};
 
 $('#trendCard').onclick=e=>{if(e.target.id==='trendMore'){trendAll=!trendAll;drawTrend(M)}};
 $('#hcImport').onclick=()=>{$('#hcNote').textContent='Asking Health Connect…';try{window.Android.hcImport()}catch(e){$('#hcNote').textContent='Health Connect is not available'}};
+$('#repGo').onclick=()=>openReport(+$('#repDays').value);
+$('#hcAuto').onchange=()=>{S.settings.hcAuto=$('#hcAuto').checked;save();if(S.settings.hcAuto){hcSyncAt=Date.now();try{window.Android.hcImport()}catch(e){}}};
 $('#hcWrite').onchange=()=>{S.settings.hcWrite=$('#hcWrite').checked;save();if(S.settings.hcWrite){try{window.Android.hcRequest()}catch(e){}}};
 $('#routineCard').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='rEdit'){routineEdit=true;drawRoutine(M);return}
@@ -1296,7 +1625,7 @@ $('#addAlarm').onclick=()=>openAlarm(null,false);$('#addPlanAlarm').onclick=()=>
 $('#alarmList').onclick=e=>{const sk=e.target.closest('[data-skip]');if(sk){const a=alarms()[+sk.dataset.skip];if(a.skip&&a.skip>Date.now()){delete a.skip;toast('Skip undone')}else{const t=nextOcc(a,Date.now(),M);if(t){a.skip=t;toast(`Skipping ${fmtDate(new Date(t),{weekday:'long'})}'s alarm`)}}saveAlarms();return}
  const t=e.target.closest('[data-at]');if(t){const a=alarms()[+t.dataset.at];a.on=t.checked;saveAlarms();if(a.on){const nx=nextOcc(a,Date.now(),M);if(nx)toast(`Alarm set for ${fmtUntil(nx-Date.now())} from now`)}return}const b=e.target.closest('[data-ai]');if(b)openAlarm(+b.dataset.ai)};
 $('#aDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;aDays.has(d)?aDays.delete(d):aDays.add(d);drawDays()};
-$('#aFollow').onchange=()=>{$('#aTime').disabled=$('#aFollow').checked;if($('#aFollow').checked)$('#aTime').value=hmFromN(S.settings.fixedWake?M.wake:M.bodyWake);alarmNote()};$('#aWin').onchange=alarmNote;
+$('#aFollow').onchange=()=>{$('#aTime').disabled=$('#aFollow').checked;if($('#aFollow').checked)$('#aTime').value=hmFromN(['fixed','shift'].includes(M.wakeSrc)?M.wake:M.bodyWake);alarmNote()};$('#aWin').onchange=alarmNote;
 $('#aPick').onclick=()=>{try{window.Android.pickSound(aSound.uri||'')}catch(e){}};
 window.nwSoundPicked=js=>{try{const d=JSON.parse(js);if(d.uri!=null){aSound={uri:String(d.uri).slice(0,500),name:String(d.title||'Custom sound').slice(0,60)};$('#aSoundName').textContent=aSound.name||'Default alarm sound'}}catch(e){}};
 $('#aCancel').onclick=()=>$('#alarmDlg').close();
@@ -1308,11 +1637,11 @@ function quizSeed(){const t=id=>{const v=$(id).value;if(!v)return null;const [h,
  if(ww!=null)z.workWake=ww<12?ww+24:ww;
  if(so!=null&&wf!=null){let wk=wf;if(wk<=so)wk+=24;const sdf=wk-so;if(sdf>=3&&sdf<=14){const msf=so+sdf/2;let ms=msf;if(z.workWake!=null){let sdw=z.workWake-so;if(sdw<0)sdw+=24;if(sdw>3&&sdf>sdw){const sav=(5*sdw+2*sdf)/7;ms=msf-(sdf-sav)/2}}z.msfsc=ms;z.sdf=sdf}}
  if(nd)z.need=nd;return z}
-function quizOut(){const z=quizSeed();$('#qOut').textContent=z.msfsc!=null?`That makes you ${chronoName(z.msfsc-12).toLowerCase()} (natural mid-sleep around ${fmtN(z.msfsc)}).`:''}
+function quizOut(){const z=quizSeed();$('#qOut').textContent=z.msfsc!=null?`Body clock: ${chronoName(z.msfsc-12).toLowerCase()} (natural mid-sleep around ${fmtN(z.msfsc)}).`:''}
 ['qWork','qSleep','qFree','qNeed'].forEach(id=>$('#'+id).addEventListener('input',quizOut));
 const openQuiz=()=>{const z=S.seed||{};const hm2=h=>h==null?'':hmFromN(h);$('#qWork').value=hm2(z.workWake);$('#qSleep').value='';$('#qFree').value='';$('#qNeed').value=z.need?String(z.need):'';quizOut();$('#quizDlg').showModal()};
 $('#wQuiz').onclick=openQuiz;$('#rQuiz').onclick=openQuiz;$('#qNo').onclick=()=>$('#quizDlg').close();
-$('#qSave').onclick=()=>{const z=quizSeed();if(!Object.keys(z).length){toast('Fill in at least one answer');return}S.seed=Object.assign({},S.seed||{},z);$('#quizDlg').close();save();toast('Thanks! Your plan now starts from your answers')};
+$('#qSave').onclick=()=>{const z=quizSeed();if(!Object.keys(z).length){toast('Fill in at least one answer');return}S.seed=Object.assign({},S.seed||{},z);if($('#qWork').value&&$('#qFix').checked){S.settings.fixedWake=$('#qWork').value;S.settings.fixedDays='work'}$('#quizDlg').close();save();toast($('#qWork').value&&$('#qFix').checked?'Thanks! Weekday plans now build back from '+fmtC(h2c($('#qWork').value)):'Thanks! Your plan now starts from your answers')};
 $('#expCard').addEventListener('change',e=>{if(e.target.id==='expName')$('#expOwn').classList.toggle('hide',e.target.value!=='')});
 $('#expCard').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const now=Date.now();
  if(t.id==='expGo'||t.dataset.xsug){const nm=t.dataset.xsug||$('#expName').value||$('#expOwn').value.trim();if(!nm){toast('Describe the change first');return}
@@ -1327,30 +1656,43 @@ function alarmAdvice(m){const T=m.N.filter(x=>x.mv&&Array.isArray(x.mv.v)&&x.mv.
  const hit=k=>T.filter(x=>x.mv.v.slice(-(k/5)-1,-1).some(v=>v>20)).length;const h30=hit(30),h45=hit(45),win=h30/T.length>=.7?30:45;
  return {win,text:`On ${h30} of your ${T.length} tracked nights there was a light-sleep moment in the last 30 minutes (${h45} in the last 45), so a ${win}-minute window suits you.`}}
 function openTrack(){const m=M,adv=alarmAdvice(m),nx=nextAlarm(m);trackAl=nx&&nx.t-Date.now()<16*H?nx:null;$('#tWake').value=trackAl?hmFromN(hn(trackAl.t)):hmFromN(m.wake);$('#tWin').value=String(trackAl?trackAl.a.win||0:S.settings.win!=null?S.settings.win:adv?adv.win:30);
- $('#tUsing').classList.toggle('hide',!trackAl);$('#tWakeBox').classList.toggle('hide',!!trackAl);if(trackAl)$('#tUsing').innerHTML=`Uses your next alarm: <b>${esc(trackAl.a.label||'Alarm')}, ${esc(fmtC(locH(trackAl.t)))}</b>. Changing the window here updates that alarm.`;$('#tAlarm').checked=S.settings.smart!==false;trackNote();$('#trackDlg').showModal()}
+ $('#tUsing').classList.toggle('hide',!trackAl);$('#tWakeBox').classList.toggle('hide',!!trackAl);if(trackAl)$('#tUsing').innerHTML=`Uses your next alarm: <b>${esc(trackAl.a.label||'Alarm')}, ${esc(fmtC(locH(trackAl.t)))}</b>. Changing the window here updates that alarm.`;$('#tAlarm').checked=S.settings.smart!==false;listenUI();trackNote();$('#trackDlg').showModal()}
 let trackAl=null;
 function trackEnd(){if(trackAl)return trackAl.t;const [h,mi]=($('#tWake').value||'07:00').split(':').map(Number);const d=new Date();d.setHours(h,mi,0,0);if(d.getTime()<=Date.now()+30*6e4)d.setDate(d.getDate()+1);return d.getTime()}
 function trackNote(){const on=$('#tAlarm').checked,w=+$('#tWin').value,e=trackEnd();let ok=true;try{ok=window.Android.canExactAlarms()}catch(x){}
  const adv=alarmAdvice(M);$('#tNote').innerHTML=(adv&&on?`<span class="muted">${esc(adv.text)}</span><br>`:'')+(!on?'No alarm: tracking only.':(w?`Wakes you at a light moment between <b>${esc(fmtC(locH(e-w*6e4)))}</b> and <b>${esc(fmtC(locH(e)))}</b>.`:`Wakes you at <b>${esc(fmtC(locH(e)))}</b>.`)+` That's ${esc(fmtD((e-Date.now())/H))} from now.`+(ok?'':' <span style="color:var(--dawn)">The alarm needs the "Alarms & reminders" permission.</span> <button class="btn" id="tPerm" type="button">Allow</button>'))}
 ['tAlarm','tWake','tWin'].forEach(id=>$('#'+id).addEventListener('input',trackNote));
 $('#tNote').onclick=e=>{if(e.target.id==='tPerm'){try{window.Android.openExactAlarmSettings()}catch(x){}}};
+// Listening: sound is analysed on the phone; only the summary and the clips you keep are stored, on the phone.
+function micState(){try{return window.Android.micState?window.Android.micState():'none'}catch(e){return 'none'}}
+function listenUI(){const can=NAT&&!!window.Android.setListen;$('#tListenBox').classList.toggle('hide',!can);if(!can)return;
+ const on=!!S.settings.listen&&micState()==='granted';$('#tListen').checked=on;$('#tClips').checked=S.settings.keepClips!==false;$('#tClips').disabled=!on;{const nb=!!window.Android.setSnoreNudge;$('#tNudgeBox').classList.toggle('hide',!nb);$('#tNudge').checked=!!S.settings.nudge;$('#tNudge').disabled=!on}
+ $('#tPlace').textContent=on?'Put your phone on the bedside table near your head (or on the mattress), ideally plugged in. Nightwise hears movement, breathing and snoring, and feels movement if the phone is on the bed. The smart alarm wakes you at a light moment.':'Put your phone face-down on the mattress near your pillow, ideally plugged in. Its motion sensor maps light and deep sleep through the night, and the smart alarm wakes you at a light moment.';
+ $('#tListenNote').textContent=on?'Sound is analysed on this phone and never uploaded. A fan or air conditioner can hide quiet rustling; snoring, talking and coughs still come through.':'Turn on to track from the bedside table and record snoring, sleep talk and coughs, like Sleep Cycle.'}
+$('#tListen').onchange=()=>{const want=$('#tListen').checked;if(!want){S.settings.listen=false;save();listenUI();return}
+ const st=micState();if(st==='granted'){S.settings.listen=true;save();listenUI();return}
+ $('#tListen').checked=false;if(st==='denied'){ask('Microphone is turned off for Nightwise','Allow it in Android settings → Permissions → Microphone, then try again.',()=>{try{window.Android.openSetting('app')}catch(e){}});return}
+ try{window.Android.requestMic()}catch(e){}};
+window.nwMicResult=st=>{if(st==='granted'){S.settings.listen=true;save();toast('Listening is on for tracked nights')}else toast('Nightwise needs the microphone to listen; motion tracking still works');listenUI()};
+$('#tClips').onchange=()=>{S.settings.keepClips=$('#tClips').checked;save()};
+$('#tNudge').onchange=()=>{S.settings.nudge=$('#tNudge').checked;save()};
 $('#tNo').onclick=()=>$('#trackDlg').close();
-$('#tGo').onclick=()=>{const on=$('#tAlarm').checked,w=+$('#tWin').value;S.settings.smart=on;S.settings.win=w;const end=trackEnd();
+$('#tGo').onclick=()=>{const on=$('#tAlarm').checked,w=+$('#tWin').value;S.settings.smart=on;S.settings.win=w;try{window.Android.setListen&&window.Android.setListen(!!S.settings.listen&&micState()==='granted',S.settings.keepClips!==false);window.Android.setSnoreNudge&&window.Android.setSnoreNudge(!!S.settings.nudge)}catch(x){}const end=trackEnd();
  if(on){if(trackAl)trackAl.a.win=w;else{const d=new Date(end);alarms().push({id:'a'+Date.now().toString(36),h:d.getHours(),m:d.getMinutes(),days:[],label:'Tonight',on:true,win:w,snooze:9,chal:'none',sound:'gentle',vib:true})}S.updated=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}syncAlarms(M)}
  try{window.Android.startTracking(on?end:0,w)}catch(e){toast('Could not start tracking');return}$('#trackDlg').close();save();toast('Tracking. Sleep well.')};
 $('#lightOn').onchange=()=>{S.settings.lightOn=$('#lightOn').checked;save()};
 $('#remOn').onchange=$('#remLead').onchange=()=>{S.settings.rem={on:$('#remOn').checked,lead:+$('#remLead').value};save()};
 $('#phoneCard').onclick=e=>{if(e.target.id==='permBtn'){try{window.Android.openExactAlarmSettings()}catch(x){}}};
-window.nwBack=()=>{if($('#tonight').classList.contains('hide')){show('tonight');return true}return false};
+window.nwBack=()=>{if(!$('#report').classList.contains('hide')){$('#report').classList.add('hide');$('#report').innerHTML='';return true}if($('#tonight').classList.contains('hide')){show('tonight');return true}return false};
 window.nwQuick=()=>{show('tonight');const c=$('#qlCard');if(c.classList.contains('hide')){toast('Last night is already logged');return}c.scrollIntoView({block:'center'});c.animate&&c.animate([{boxShadow:'0 0 0 3px #5cb6a8'},{boxShadow:'0 0 0 0 transparent'}],{duration:1400})};
 window.nwShow=t=>{if(['tonight','log','rhythm','alarms','journal'].includes(t))show(t)};
-window.nwResume=()=>{pullAlarms();refresh();if($('#introDlg').open)drawIntro()};
+window.nwResume=()=>{pullAlarms();refresh();hcAutoSync();if($('#introDlg').open)drawIntro()};
 
 /* ---------- boot ---------- */
 loadLocal();stampAfterLoad();refresh();formFill(null);
 const ro=new ResizeObserver(()=>M&&drawCurve(M));ro.observe($('#curveFig'));
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},5*60e3);
-if(window.__NW_TEST__)window.__nw={load:d=>{dataVer++;S={nights:d.nights||[],checks:d.checks||[],active:null,settings:Object.assign({fixedWake:'',onboarded:true},d.settings||{}),alarms:d.alarms||[],seed:d.seed||null,routine:{},exps:d.exps||[],sample:false,updated:1}},build:()=>build()};
+if(window.__NW_TEST__)window.__nw={S:()=>S,model:()=>M,fmtN:v=>fmtN(v),load:d=>{dataVer++;S={nights:d.nights||[],checks:d.checks||[],active:null,settings:Object.assign({fixedWake:'',onboarded:true},d.settings||{}),alarms:d.alarms||[],seed:d.seed||null,routine:{},exps:d.exps||[],sample:false,updated:1}},build:()=>build(),qual:()=>{const m=build(),Q=qualities(m);return m.N.map(x=>[Q.has(x.id)?Q.get(x.id).s:null,x.q])}};
 connect();
 if(!S.settings.onboarded&&!S.nights.length){introI=0;drawIntro();try{$('#introDlg').showModal()}catch(e){}}
 }

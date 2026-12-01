@@ -71,11 +71,7 @@ object Bedtime {
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
     /** Weekday (0 = Sunday) of the evening a bedtime belongs to; a 00:30 bedtime belongs to the evening before. */
-    fun eveningDow(t: Long): Int {
-        val c = Calendar.getInstance()
-        c.timeInMillis = t - 12 * 3_600_000L
-        return c.get(Calendar.DAY_OF_WEEK) - 1
-    }
+    fun eveningDow(t: Long): Int = Logic.eveningDow(t)
 
     /** Extra minutes of lead and the reason, for that evening (0 and null if none). */
     fun extra(ctx: Context, dow: Int): Pair<Int, String?> = try {

@@ -37,9 +37,9 @@ object Health {
     }
 
     /** All sleep sessions from the last 10 years (as far back as Health Connect allows). */
-    suspend fun readAll(client: HealthConnectClient, granted: Set<String>): String {
+    suspend fun readAll(client: HealthConnectClient, granted: Set<String>, days: Long = 3650): String {
         val out = JSONArray()
-        val since = Instant.now().minus(Duration.ofDays(3650))
+        val since = Instant.now().minus(Duration.ofDays(days))
         var token: String? = null
         do {
             val resp = client.readRecords(
@@ -73,7 +73,7 @@ object Health {
             .toString()
     }
 
-    suspend fun write(client: HealthConnectClient, start: Long, end: Long, id: String) {
+    suspend fun write(client: HealthConnectClient, start: Long, end: Long, id: String, stagesJson: String = "[]") {
         val s = Instant.ofEpochMilli(start)
         val e = Instant.ofEpochMilli(end)
         val rules = ZoneId.systemDefault().rules
@@ -83,9 +83,27 @@ object Health {
             endTime = e,
             endZoneOffset = rules.getOffset(e),
             metadata = Metadata.manualEntry(clientRecordId = "nightwise-$id"),
-            title = "Nightwise"
+            title = "Nightwise",
+            stages = stages(stagesJson, start, end)
         )
         client.insertRecords(listOf(rec))
+    }
+
+    /** [[startMs, endMs, stage], …] from the web app, kept only if inside the night, in order and not overlapping. */
+    fun stages(json: String, start: Long, end: Long): List<SleepSessionRecord.Stage> {
+        val out = ArrayList<SleepSessionRecord.Stage>()
+        try {
+            val a = JSONArray(json)
+            var last = start
+            for (i in 0 until minOf(a.length(), 400)) {
+                val s = a.getJSONArray(i)
+                val from = s.getLong(0); val to = s.getLong(1); val kind = s.getInt(2)
+                if (from < last || to <= from || to > end || kind !in setOf(1, 4, 5, 6)) continue
+                out.add(SleepSessionRecord.Stage(Instant.ofEpochMilli(from), Instant.ofEpochMilli(to), kind))
+                last = to
+            }
+        } catch (_: Exception) { return emptyList() }
+        return out
     }
 
     fun error(msg: String): String = JSONObject().put("ok", false).put("error", msg).toString()

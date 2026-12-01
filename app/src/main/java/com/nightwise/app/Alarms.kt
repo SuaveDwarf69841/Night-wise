@@ -6,33 +6,15 @@ import android.content.Context
 import android.content.Intent
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Calendar
-
-/** One alarm as set in the Alarms tab. days: 0 = Sunday … 6 = Saturday; empty = rings once. */
-data class AlarmSpec(
-    val id: String,
-    val h: Int,
-    val m: Int,
-    val days: Set<Int>,
-    val label: String,
-    val on: Boolean,
-    val win: Int,
-    val snooze: Int,
-    val chal: String,
-    val gentle: Boolean,
-    val vib: Boolean,
-    val sound: String = "",
-    val skip: Long = 0L,
-    val check: Boolean = false,
-    /** Most snoozes allowed per ring; 0 = no limit. */
-    val snzMax: Int = 0
-)
 
 /** The alarm clock: stores alarms and keeps the next one scheduled with the system. */
 object Alarms {
     /** Snoozes used for the current ring, kept in prefs so the count survives the app being closed. */
     fun snoozesUsed(ctx: Context, id: String?): Int = if (id == null) 0 else Store.prefs(ctx).getInt("snz_" + id, 0)
     fun setSnoozes(ctx: Context, id: String?, n: Int) { if (id != null) Store.prefs(ctx).edit().putInt("snz_" + id, n).apply() }
+    /** When the current ring first went off (for smart snooze), kept across snoozes. */
+    fun firstRing(ctx: Context, id: String?): Long = if (id == null) 0L else Store.prefs(ctx).getLong("snz0_" + id, 0L)
+    fun setFirstRing(ctx: Context, id: String?, t: Long) { if (id != null) Store.prefs(ctx).edit().putLong("snz0_" + id, t).apply() }
 
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -57,7 +39,7 @@ object Alarms {
                         label = o.optString("label", "Alarm"),
                         on = o.optBoolean("on", true),
                         win = o.optInt("win", 0).coerceIn(0, 60),
-                        snooze = o.optInt("snooze", 9).coerceIn(0, 30),
+                        snooze = o.optInt("snooze", 9).coerceIn(-1, 30),
                         chal = o.optString("chal", "none"),
                         gentle = o.optBoolean("gentle", true),
                         vib = o.optBoolean("vib", true),
@@ -101,25 +83,7 @@ object Alarms {
     fun find(ctx: Context, id: String?): AlarmSpec? = if (id == null) null else load(ctx).firstOrNull { it.id == id }
 
     /** Next time [a] rings strictly after [from], or null if it is off. */
-    fun occurrence(a: AlarmSpec, from: Long): Long? {
-        if (!a.on) return null
-        val c = Calendar.getInstance()
-        c.timeInMillis = from
-        c.set(Calendar.SECOND, 0)
-        c.set(Calendar.MILLISECOND, 0)
-        c.set(Calendar.HOUR_OF_DAY, a.h)
-        c.set(Calendar.MINUTE, a.m)
-        var i = 0
-        while (i < 9 && (c.timeInMillis <= from ||
-                (a.days.isNotEmpty() && (c.get(Calendar.DAY_OF_WEEK) - 1) !in a.days))
-        ) {
-            c.add(Calendar.DAY_OF_YEAR, 1)
-            c.set(Calendar.HOUR_OF_DAY, a.h)
-            c.set(Calendar.MINUTE, a.m)
-            i++
-        }
-        return if (i < 9) c.timeInMillis else null
-    }
+    fun occurrence(a: AlarmSpec, from: Long): Long? = Logic.occurrence(a, from)
 
     fun next(ctx: Context): Pair<AlarmSpec, Long>? {
         val p = Store.prefs(ctx)

@@ -124,8 +124,15 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
         val up = Button(this)
         up.textSize = 20f
         val snooze = Button(this)
-        val snoozeMin = a?.snooze ?: 9
         val used = Alarms.snoozesUsed(this, a?.id)
+        val now0 = System.currentTimeMillis()
+        if (used == 0 && savedInstanceState == null) Alarms.setFirstRing(this, a?.id, now0)
+        val smartSnz = a?.snooze == -1
+        val snoozeMin = if (smartSnz && a != null) {
+            val first = Alarms.firstRing(this, a.id).takeIf { it > 0L } ?: now0
+            val set = Logic.occurrence(a.copy(days = emptySet(), on = true, skip = 0L), first - 60_000L) ?: first
+            Logic.smartSnoozeMin(first, set, now0)
+        } else (a?.snooze ?: 9).coerceAtLeast(0)
         val limit = a?.snzMax ?: 0
         val snoozeLeft = limit == 0 || used < limit
         snooze.text = if (limit > 0) "Snooze $snoozeMin min (${limit - used} left)" else "Snooze $snoozeMin min"
@@ -199,9 +206,9 @@ class AlarmActivity : ComponentActivity(), SensorEventListener {
         }
         if (sumsLeft > 0 || mode == "shake" || mode == "phrase") root.addView(feedback)
         root.addView(up, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (64 * dp).toInt()))
-        if (snoozeMin > 0 && !snoozeLeft) {
+        if ((snoozeMin > 0 && !snoozeLeft) || (smartSnz && snoozeMin == 0)) {
             val none = TextView(this)
-            none.text = "No snoozes left for this alarm"
+            none.text = if (smartSnz && snoozeMin == 0) "Time to get up: smart snooze has run out" else "No snoozes left for this alarm"
             none.textSize = 15f
             none.setTextColor(Color.parseColor("#B3F2EAD0"))
             none.gravity = Gravity.CENTER

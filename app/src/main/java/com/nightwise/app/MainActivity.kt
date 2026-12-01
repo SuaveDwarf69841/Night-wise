@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import android.os.Build
 import android.os.Bundle
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -45,6 +47,23 @@ class MainActivity : ComponentActivity() {
     }
 
     private var pickingFor: String = ""
+
+    /** Microphone permission for "Listen while I sleep"; the answer goes back to the page. */
+    private val micPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        sendJs("nwMicResult", micState(granted))
+    }
+
+    fun micState(granted: Boolean? = null): String {
+        val ok = granted ?: (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+        return when {
+            ok -> "granted"
+            ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.RECORD_AUDIO) -> "ask"
+            granted == false -> "denied"
+            else -> "ask"
+        }
+    }
+
+    fun requestMic() = runOnUiThread { micPerm.launch(Manifest.permission.RECORD_AUDIO) }
     private val pickTone = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val data = res.data ?: return@registerForActivityResult
         val uri: Uri? = if (Build.VERSION.SDK_INT >= 33) {
@@ -80,8 +99,11 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Store.clipsRoot(this).mkdirs()
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            // Sleep-sound clips, played inside the app only (never uploaded).
+            .addPathHandler("/clips/", WebViewAssetLoader.InternalStoragePathHandler(this, Store.clipsRoot(this)))
             .build()
 
         val root = FrameLayout(this)
@@ -114,7 +136,7 @@ class MainActivity : ComponentActivity() {
             override fun onShowFileChooser(
                 view: WebView,
                 callback: ValueCallback<Array<Uri>>,
-                params: FileChooserParams
+                params: WebChromeClient.FileChooserParams
             ): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
@@ -285,14 +307,38 @@ class MainActivity : ComponentActivity() {
             { sendJs("nwHealthPerm", JSONObject().put("write", false).toString()) })
     }
 
-    fun healthWrite(start: Long, end: Long, id: String) {
+    /** Prints the page (the report overlay; print CSS hides the rest) or saves it as a PDF via Android's print screen. */
+    fun printPage(title: String) {
+        runOnUiThread {
+            try {
+                val name = title.take(60).ifBlank { "Nightwise" }
+                getSystemService(PrintManager::class.java).print(name, web.createPrintDocumentAdapter(name), PrintAttributes.Builder().build())
+            } catch (_: Exception) { }
+        }
+    }
+
+    /** Quiet sync on opening the app: only if reading was already allowed (never shows a permission screen). */
+    fun healthSync(days: Int) {
+        runOnUiThread {
+            if (!Health.available(this)) return@runOnUiThread
+            lifecycleScope.launch {
+                try {
+                    val client = Health.client(this@MainActivity)
+                    val granted = client.permissionController.getGrantedPermissions()
+                    if (granted.contains(Health.READ)) sendJs("nwHealthSync", Health.readAll(client, granted, days.coerceIn(1, 60).toLong()))
+                } catch (_: Exception) { }
+            }
+        }
+    }
+
+    fun healthWrite(start: Long, end: Long, id: String, stages: String = "[]") {
         runOnUiThread {
             if (!Health.available(this)) return@runOnUiThread
             lifecycleScope.launch {
                 try {
                     val client = Health.client(this@MainActivity)
                     if (client.permissionController.getGrantedPermissions().contains(Health.WRITE)) {
-                        Health.write(client, start, end, id)
+                        Health.write(client, start, end, id, stages)
                     }
                 } catch (_: Exception) { }
             }

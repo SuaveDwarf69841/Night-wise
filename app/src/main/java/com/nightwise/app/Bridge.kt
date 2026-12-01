@@ -50,6 +50,50 @@ class Bridge(private val act: MainActivity) {
         Bedtime.schedule(ctx)
     }
 
+    /** Bedtime soundscape played natively so it keeps going with the screen off. */
+    @JavascriptInterface
+    fun playSleepSound(kind: String, volume: Int, minutes: Int) = SleepSounds.start(ctx, kind, volume, minutes)
+
+    @JavascriptInterface
+    fun stopSleepSound() = SleepSounds.stop(ctx)
+
+    /** {"kind": "" when silent, "until": fade-out time in ms or 0}. */
+    @JavascriptInterface
+    fun sleepSoundState(): String = SleepSounds.stateJson()
+
+    /** "granted", "ask" or "denied" for the microphone (listening is optional). */
+    @JavascriptInterface
+    fun micState(): String = act.micState()
+
+    @JavascriptInterface
+    fun requestMic() = act.requestMic()
+
+    /** Listen while tracking, and whether to keep short clips of snoring, talking, coughs and loud noises. */
+    @JavascriptInterface
+    fun setListen(on: Boolean, keepClips: Boolean) {
+        Store.prefs(ctx).edit().putBoolean("listen", on).putBoolean("keepClips", keepClips).apply()
+    }
+
+    /** Snore nudges: a short buzz when snoring keeps up for 2 minutes (only while listening). */
+    @JavascriptInterface
+    fun setSnoreNudge(on: Boolean) {
+        Store.prefs(ctx).edit().putBoolean("snoreNudge", on).apply()
+    }
+
+    /** Deletes one clip, or a whole night's clips when [name] is empty. Names are checked so nothing outside clips/ can be touched. */
+    @JavascriptInterface
+    fun deleteClip(dir: String, name: String) {
+        if (!dir.matches(Regex("\\d{1,16}")) || (name.isNotEmpty() && !name.matches(Regex("[0-9]+_[a-z]+\\.wav")))) return
+        val d = java.io.File(Store.clipsRoot(ctx), dir)
+        if (name.isEmpty()) d.deleteRecursively() else java.io.File(d, name).delete()
+    }
+
+    /** Deletes every saved clip. */
+    @JavascriptInterface
+    fun deleteAllClips() {
+        Store.clipsRoot(ctx).listFiles()?.forEach { it.deleteRecursively() }
+    }
+
     /** Date (yyyy-MM-dd) of the latest logged night, so the morning reminder knows whether to ask. */
     @JavascriptInterface
     fun setLoggedDate(d: String) { Store.prefs(ctx).edit().putString("loggedDate", d.take(10)).apply() }
@@ -116,6 +160,7 @@ class Bridge(private val act: MainActivity) {
                 "fullscreen" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg) else null
                 "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                 "dnd" -> Intent("android.settings.ZEN_MODE_SETTINGS")
+                "app" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
                 else -> null
             }
             if (i != null) {
@@ -167,6 +212,18 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface
     fun hcWrite(start: Double, end: Double, id: String) = act.healthWrite(start.toLong(), end.toLong(), id)
+
+    /** Saves a tracked night with its sleep stages ([[startMs, endMs, stage], …], Health Connect stage codes). */
+    @JavascriptInterface
+    fun hcWriteStages(start: Double, end: Double, id: String, stages: String) = act.healthWrite(start.toLong(), end.toLong(), id, stages)
+
+    /** Opens Android's print screen for the current page (print or save as PDF). */
+    @JavascriptInterface
+    fun printPage(title: String) = act.printPage(title)
+
+    /** Quietly reads the last [days] days if reading is already allowed; replies through nwHealthSync. */
+    @JavascriptInterface
+    fun hcSync(days: Int) = act.healthSync(days)
 
     @JavascriptInterface
     fun setWidget(title: String, sub: String) {
