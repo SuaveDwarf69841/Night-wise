@@ -12,7 +12,7 @@ Everything Play Console asks for, in the order it asks. Assets are in this folde
 3. Push again (or re-run the workflow). From now on every release bundle is signed with the same upload key.
 4. In Play Console, use **Play App Signing** (the default). Google keeps the app signing key; you only ever use the upload key.
 
-Version: `versionName 1.0.0`, `versionCode 54`. Raise `versionCode` in `app/build.gradle.kts` for every upload.
+Version: `versionName 1.0.1`, `versionCode 55`. Raise `versionCode` in `app/build.gradle.kts` for every upload.
 
 ## 2. Privacy policy URL
 
